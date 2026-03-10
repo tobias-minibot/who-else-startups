@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who Else? — Lookalike Customer Discovery</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+    <style>
+        :root {
+            --amber: #F5A623;
+            --amber-light: #FFD080;
+            --amber-dark: #C47F17;
+            --dark-bg: #0A0A0F;
+            --card-bg: rgba(245, 166, 35, 0.06);
+            --card-border: rgba(245, 166, 35, 0.15);
+            --text-muted: #8A8A9A;
+        }
+
+        .reveal {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .reveal .slides {
+            text-align: left;
+        }
+
+        .reveal .slides section {
+            background: var(--dark-bg);
+            padding: 40px 60px;
+        }
+
+        .reveal h1, .reveal h2, .reveal h3 {
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: -0.02em;
+            color: #FFFFFF;
+        }
+
+        .reveal h1 {
+            font-size: 2.8em;
+            line-height: 1.1;
+        }
+
+        .reveal h2 {
+            font-size: 2em;
+            line-height: 1.2;
+            margin-bottom: 0.6em;
+        }
+
+        .reveal h3 {
+            font-size: 1.3em;
+            color: var(--amber);
+            margin-bottom: 0.5em;
+        }
+
+        .reveal p {
+            font-size: 0.85em;
+            line-height: 1.6;
+            color: #C8C8D4;
+            max-width: 90%;
+        }
+
+        .reveal .amber {
+            color: var(--amber);
+        }
+
+        .reveal .amber-light {
+            color: var(--amber-light);
+        }
+
+        .reveal .big-number {
+            font-size: 4.5em;
+            font-weight: 800;
+            color: var(--amber);
+            line-height: 1;
+            margin: 0.15em 0;
+        }
+
+        .reveal .big-text {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: #FFFFFF;
+            line-height: 1.3;
+        }
+
+        .reveal .subtitle {
+            font-size: 1.1em;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .reveal .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin: 16px 0;
+        }
+
+        .reveal .card-row {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .reveal .card-row .card {
+            flex: 1;
+        }
+
+        .reveal .card h3 {
+            margin-top: 0;
+            font-size: 1.1em;
+        }
+
+        .reveal .card p {
+            font-size: 0.75em;
+            margin: 0;
+        }
+
+        .reveal .divider {
+            width: 60px;
+            height: 3px;
+            background: var(--amber);
+            margin: 20px 0;
+            border-radius: 2px;
+        }
+
+        .reveal .tag {
+            display: inline-block;
+            background: rgba(245, 166, 35, 0.12);
+            border: 1px solid rgba(245, 166, 35, 0.3);
+            color: var(--amber);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.65em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 16px;
+        }
+
+        .reveal ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .reveal ul li {
+            font-size: 0.8em;
+            color: #C8C8D4;
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .reveal ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 16px;
+            width: 8px;
+            height: 8px;
+            background: var(--amber);
+            border-radius: 50%;
+        }
+
+        .reveal .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .reveal .compare-grid .card.highlight {
+            border-color: var(--amber);
+            background: rgba(245, 166, 35, 0.1);
+        }
+
+        .reveal .flow-arrow {
+            text-align: center;
+            font-size: 2em;
+            color: var(--amber);
+            margin: 10px 0;
+        }
+
+        .reveal .step-number {
+            display: inline-block;
+            width: 36px;
+            height: 36px;
+            line-height: 36px;
+            text-align: center;
+            background: var(--amber);
+            color: var(--dark-bg);
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.85em;
+            margin-right: 12px;
+        }
+
+        .reveal .quote {
+            font-size: 1.4em;
+            font-style: italic;
+            color: var(--amber-light);
+            border-left: 3px solid var(--amber);
+            padding-left: 24px;
+            margin: 30px 0;
+            line-height: 1.5;
+        }
+
+        .reveal .metric-row {
+            display: flex;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .reveal .metric {
+            text-align: center;
+        }
+
+        .reveal .metric .value {
+            font-size: 2.8em;
+            font-weight: 800;
+            color: var(--amber);
+            line-height: 1;
+        }
+
+        .reveal .metric .label {
+            font-size: 0.7em;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .reveal .logo-text {
+            font-size: 3.5em;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .reveal .title-slide {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reveal .title-slide p {
+            max-width: 70%;
+            text-align: center;
+        }
+
+        .reveal .center-slide {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reveal .center-slide p {
+            text-align: center;
+        }
+
+        .reveal .pricing-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 20px 0;
+        }
+
+        .reveal .pricing-table th {
+            background: rgba(245, 166, 35, 0.12);
+            color: var(--amber);
+            padding: 14px 20px;
+            font-size: 0.7em;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            text-align: left;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .reveal .pricing-table td {
+            padding: 12px 20px;
+            font-size: 0.72em;
+            color: #C8C8D4;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .reveal .timeline {
+            position: relative;
+            padding-left: 30px;
+            border-left: 2px solid var(--card-border);
+        }
+
+        .reveal .timeline-item {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .reveal .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            background: var(--amber);
+            border-radius: 50%;
+        }
+
+        .reveal .timeline-item h3 {
+            font-size: 1em;
+            margin-bottom: 4px;
+        }
+
+        .reveal .timeline-item p {
+            font-size: 0.72em;
+            margin: 0;
+        }
+
+        .reveal .screen-mock {
+            background: #111118;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin: 16px 0;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.68em;
+            color: #C8C8D4;
+            line-height: 1.8;
+        }
+
+        .reveal .screen-mock .prompt {
+            color: var(--amber);
+        }
+
+        .reveal .screen-mock .result {
+            color: #6ECF6E;
+        }
+
+        .reveal .screen-mock .dim {
+            color: #555566;
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- SLIDE 1: Title -->
+            <section class="title-slide">
+                <div class="logo-text">Who <span class="amber">Else</span>?</div>
+                <div class="divider" style="margin: 20px auto;"></div>
+                <p class="subtitle">Your best customers are your best search query.</p>
+                <br>
+                <span class="tag">B2B Lookalike Customer Discovery</span>
+            </section>
+
+            <!-- SLIDE 2: The Setup -->
+            <section class="center-slide">
+                <p class="big-text">A startup has <span class="amber">10</span> perfect customers.</p>
+                <br>
+                <p class="subtitle">High LTV. Fast close. Zero churn.</p>
+            </section>
+
+            <!-- SLIDE 3: The Gap -->
+            <section class="center-slide">
+                <p class="big-text">There are <span class="amber">1,000 more</span> out there.</p>
+                <br>
+                <p class="subtitle">Companies with the exact same profile, the exact same pain points.</p>
+            </section>
+
+            <!-- SLIDE 4: The Failure -->
+            <section class="center-slide">
+                <p class="big-text">They can't <span class="amber">find</span> them.</p>
+                <br>
+                <p class="subtitle">So instead, they email 50,000 strangers and hope for the best.</p>
+            </section>
+
+            <!-- SLIDE 5: Spray and Pray -->
+            <section>
+                <span class="tag">The Problem</span>
+                <h2>Sales is spray and pray</h2>
+                <div class="card-row">
+                    <div class="card">
+                        <h3>Volume over precision</h3>
+                        <p>Average SDR sends 300+ cold emails per week. Response rate: 1-2%.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Wasted pipeline</h3>
+                        <p>60% of pipeline never converts. Reps spend hours on accounts that were never going to buy.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Rising CAC</h3>
+                        <p>Customer acquisition cost has increased 60% over the last 5 years. Efficiency is going backward.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: Why targeting fails -->
+            <section>
+                <span class="tag">Root Cause</span>
+                <h2>Nobody asks the right question</h2>
+                <p>Sales teams ask: <em>"Who fits these filters?"</em></p>
+                <p>Industry. Headcount. Revenue. Location.</p>
+                <br>
+                <p class="big-text" style="max-width:100%;">The right question is:<br><span class="amber">"Who else looks like our best customers?"</span></p>
+            </section>
+
+            <!-- SLIDE 7: Current tools -->
+            <section>
+                <span class="tag">Current Solutions</span>
+                <h2>ZoomInfo gives you lists,<br>not <span class="amber">intelligence</span></h2>
+                <div class="compare-grid">
+                    <div class="card">
+                        <h3>ZoomInfo / Apollo</h3>
+                        <p>Filter by industry, headcount, revenue. Get a list of 10,000 companies. Guess which ones matter.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Clay</h3>
+                        <p>Flexible enrichment workflows. Powerful, but you still need to know what signals to look for.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Manual Research</h3>
+                        <p>Reps spend 5+ hours per week researching accounts. Unscalable. Inconsistent. Slow.</p>
+                    </div>
+                    <div class="card">
+                        <h3>The Gap</h3>
+                        <p>No tool starts from your best customers and works outward. None answers "who else?"</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: The Reframe -->
+            <section class="center-slide">
+                <span class="tag">The Insight</span>
+                <div class="quote">Your best customers already contain all the information you need to find your next ones.</div>
+                <br>
+                <p>They are not a list of attributes. They are a <span class="amber">pattern</span>.<br>We find that pattern and match it against the entire market.</p>
+            </section>
+
+            <!-- SLIDE 9: Product Intro -->
+            <section>
+                <span class="tag">Solution</span>
+                <h2>Who Else?</h2>
+                <p class="big-text" style="max-width:100%;">AI-powered lookalike modeling<br>for B2B sales.</p>
+                <br>
+                <p>Feed in your best customers. Get back ranked lookalikes with reasoning. Close more deals, faster.</p>
+            </section>
+
+            <!-- SLIDE 10: How it works — Step 1 -->
+            <section>
+                <span class="tag">How It Works</span>
+                <h2><span class="step-number">1</span> Feed in your best customers</h2>
+                <div class="card">
+                    <p>Upload your top 10, 20, or 50 accounts. Connect your CRM. We pull the rest.</p>
+                    <br>
+                    <p>Highest LTV. Fastest close. Lowest churn. You define what "best" means.</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: How it works — Step 2 -->
+            <section>
+                <span class="tag">How It Works</span>
+                <h2><span class="step-number">2</span> AI builds a deep profile</h2>
+                <div class="card-row">
+                    <div class="card">
+                        <h3>Beyond Firmographics</h3>
+                        <p>Tech stack. Hiring patterns. Content signals. Funding trajectory. Org structure.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Contextual Understanding</h3>
+                        <p>LLMs read job posts, blogs, repos, and press to understand <em>what a company actually does</em>.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12: How it works — Step 3 -->
+            <section>
+                <span class="tag">How It Works</span>
+                <h2><span class="step-number">3</span> Get ranked lookalikes<br>with <span class="amber">reasoning</span></h2>
+                <div class="screen-mock">
+                    <span class="prompt">MATCH #1 &nbsp; 94% similarity</span><br>
+                    <span class="result">Acme Corp</span> &nbsp; Series B &middot; 120 employees &middot; San Francisco<br>
+                    <span class="dim">Reasoning:</span> Shares your top accounts' pattern: recently adopted Kubernetes, hired 3 ML engineers in Q4, shifted content strategy toward enterprise, CTO previously at a customer's competitor.<br><br>
+                    <span class="prompt">MATCH #2 &nbsp; 91% similarity</span><br>
+                    <span class="result">Northwind Labs</span> &nbsp; Series A &middot; 45 employees &middot; New York<br>
+                    <span class="dim">Reasoning:</span> Same infrastructure migration pattern as 4 of your top 10. Active on intent signals for your product category. Engineering blog discusses the exact pain point you solve.
+                </div>
+            </section>
+
+            <!-- SLIDE 13: How it works — Step 4 -->
+            <section>
+                <span class="tag">How It Works</span>
+                <h2><span class="step-number">4</span> Integrate into your workflow</h2>
+                <div class="card-row">
+                    <div class="card">
+                        <h3>CRM Sync</h3>
+                        <p>Push lookalikes directly to Salesforce or HubSpot as scored leads.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Sequencer Ready</h3>
+                        <p>Export to Outreach, Apollo, or Salesloft with pre-written context for each account.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Continuous Discovery</h3>
+                        <p>New lookalikes surface weekly as the market shifts and companies evolve.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 14: Demo — Input Screen -->
+            <section>
+                <span class="tag">Demo Concept</span>
+                <h2>Start with what you know</h2>
+                <div class="screen-mock">
+                    <span class="prompt">who-else &gt;</span> Upload customer list<br><br>
+                    <span class="dim"># Importing 12 accounts from Salesforce...</span><br>
+                    <span class="result">&#10003;</span> Figma &nbsp;&nbsp; <span class="dim">$48K ARR &middot; Closed in 14 days</span><br>
+                    <span class="result">&#10003;</span> Linear &nbsp;&nbsp; <span class="dim">$36K ARR &middot; Closed in 21 days</span><br>
+                    <span class="result">&#10003;</span> Vercel &nbsp;&nbsp; <span class="dim">$62K ARR &middot; Closed in 9 days</span><br>
+                    <span class="result">&#10003;</span> Notion &nbsp;&nbsp; <span class="dim">$55K ARR &middot; Closed in 18 days</span><br>
+                    <span class="dim">... and 8 more</span><br><br>
+                    <span class="prompt">who-else &gt;</span> Analyzing patterns across 12 accounts...<br>
+                    <span class="result">&#10003; Profile built. Scanning 840,000 companies.</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 15: Demo — Results Screen -->
+            <section>
+                <span class="tag">Demo Concept</span>
+                <h2>Results with reasoning</h2>
+                <div class="screen-mock">
+                    <span class="prompt">Found 247 lookalikes above 80% threshold</span><br><br>
+                    <span class="result">1.</span> Raycast &nbsp; <span class="amber">96%</span> &nbsp; <span class="dim">"Developer-first product team, same stack adoption curve as Figma and Linear, active hiring for enterprise sales"</span><br><br>
+                    <span class="result">2.</span> Resend &nbsp; <span class="amber">93%</span> &nbsp; <span class="dim">"API-first company at same growth inflection as Vercel when they became a customer"</span><br><br>
+                    <span class="result">3.</span> Inngest &nbsp; <span class="amber">91%</span> &nbsp; <span class="dim">"Infrastructure tooling, developer community matches your top account profile, Series A timing aligns"</span><br><br>
+                    <span class="dim">... 244 more results</span><br><br>
+                    <span class="prompt">who-else &gt;</span> <span class="result">Push top 50 to Salesforce &rarr; Done.</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 16: What makes this different -->
+            <section class="center-slide">
+                <span class="tag">Key Differentiator</span>
+                <h2>Not a better filter.<br>A different <span class="amber">paradigm</span>.</h2>
+                <br>
+                <p style="max-width:80%;">Filters ask you to describe your ideal customer in advance.<br>Who Else? learns it from your actual best customers.</p>
+                <br>
+                <p style="max-width:80%;">The model improves with every search. Every closed deal. Every confirmed match. Compounding data advantage.</p>
+            </section>
+
+            <!-- SLIDE 17: Why AI Changes This Now -->
+            <section>
+                <span class="tag">Why Now</span>
+                <h2>Three things just converged</h2>
+                <div class="card-row">
+                    <div class="card">
+                        <h3>LLMs understand context</h3>
+                        <p>For the first time, AI can read a company's job posts, blog, and code and understand what they actually do. Not just industry codes.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Data explosion</h3>
+                        <p>More behavioral and intent signals than ever. But nobody is synthesizing them into a coherent picture of company similarity.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Market readiness</h3>
+                        <p>10+ tools in the average sales stack. Spending is high. Buyers are actively looking for precision over volume.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 18: Before LLMs vs. After -->
+            <section>
+                <span class="tag">Why Now</span>
+                <h2>What LLMs unlock</h2>
+                <div class="compare-grid">
+                    <div class="card">
+                        <h3>Before</h3>
+                        <p>Match on: industry code, employee count, revenue range, HQ location.<br><br>Result: Thousands of "matches" with nothing in common except surface attributes.</p>
+                    </div>
+                    <div class="card highlight">
+                        <h3>Now</h3>
+                        <p>Match on: technology adoption patterns, hiring intent, content strategy, product maturity, growth trajectory, organizational culture.<br><br>Result: Dozens of high-conviction targets with deep, explainable similarity.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 19: Business Model -->
+            <section>
+                <span class="tag">Business Model</span>
+                <h2>SaaS with two entry points</h2>
+                <table class="pricing-table">
+                    <thead>
+                        <tr>
+                            <th>Tier</th>
+                            <th>Pricing</th>
+                            <th>For</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong style="color: var(--amber);">Per-Seat</strong></td>
+                            <td>$200 - $500 / seat / month</td>
+                            <td>Sales teams using Who Else? as their primary prospecting tool</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: var(--amber);">Per-Query</strong></td>
+                            <td>$50 / lookalike search</td>
+                            <td>Early-stage teams, occasional use, API access</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="card-row">
+                    <div class="card">
+                        <h3>80%+ Gross Margins</h3>
+                        <p>AI inference costs are manageable and decreasing.</p>
+                    </div>
+                    <div class="card">
+                        <h3>120%+ Net Retention</h3>
+                        <p>Teams expand as they see conversion rates improve.</p>
+                    </div>
+                    <div class="card">
+                        <h3>12-Month CAC Payback</h3>
+                        <p>Clear ROI story: better targeting = more revenue.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 20: Market Size -->
+            <section>
+                <span class="tag">Market</span>
+                <h2>Large and growing</h2>
+                <div class="metric-row">
+                    <div class="metric">
+                        <div class="value">$5B</div>
+                        <div class="label">Sales Intelligence Market</div>
+                    </div>
+                    <div class="metric">
+                        <div class="value">$15B</div>
+                        <div class="label">TAM with Adjacent Spend</div>
+                    </div>
+                    <div class="metric">
+                        <div class="value">10%+</div>
+                        <div class="label">Annual Growth Rate</div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 30px;">
+                    <p><span class="amber" style="font-weight:600;">Entry wedge:</span> Tech-forward startups and scale-ups already using modern sales stacks. ~$500M serviceable market to start.</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 21: Competitive Landscape -->
+            <section>
+                <span class="tag">Competition</span>
+                <h2>We sit in an open lane</h2>
+                <table class="pricing-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>ZoomInfo</th>
+                            <th>Apollo</th>
+                            <th>Clay</th>
+                            <th style="color: var(--amber);">Who Else?</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="color:var(--amber);">Approach</td>
+                            <td>Database filters</td>
+                            <td>Data + sequencing</td>
+                            <td>Enrichment workflows</td>
+                            <td><strong>Lookalike AI</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--amber);">Intelligence</td>
+                            <td>Firmographic</td>
+                            <td>Firmographic + intent</td>
+                            <td>Multi-source</td>
+                            <td><strong>Deep contextual</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--amber);">Output</td>
+                            <td>Contact lists</td>
+                            <td>Lists + sequences</td>
+                            <td>Enriched sheets</td>
+                            <td><strong>Ranked + reasoned</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--amber);">Starting from</td>
+                            <td>Your filters</td>
+                            <td>Your filters</td>
+                            <td>Your workflow</td>
+                            <td><strong>Your customers</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- SLIDE 22: Moat -->
+            <section class="center-slide">
+                <span class="tag">Defensibility</span>
+                <h2>Every search makes us smarter</h2>
+                <br>
+                <p style="max-width:80%;">Each lookalike search generates signal about which similarity patterns actually predict conversion.</p>
+                <br>
+                <p style="max-width:80%;">Closed-loop feedback from CRM integrations confirms what works. The model improves. The moat deepens.</p>
+                <br>
+                <p class="big-text"><span class="amber">Compounding</span> data advantage.</p>
+            </section>
+
+            <!-- SLIDE 23: Traction — YC Network -->
+            <section>
+                <span class="tag">Go-to-Market</span>
+                <h2>Start in the YC network</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h3>Phase 1: YC Companies (Months 1-6)</h3>
+                        <p>YC B2B startups selling to each other. Dense, high-trust network. Fast feedback loops. Become the internal growth tool for the ecosystem.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h3>Phase 2: Startup Sales Teams (Months 6-12)</h3>
+                        <p>Expand to Series A-C companies scaling outbound. Integrate with HubSpot, Salesforce, Outreach.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h3>Phase 3: Mid-Market and Enterprise (Year 2+)</h3>
+                        <p>Territory planning, account scoring, strategic account identification. $50K-200K+ contracts.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 24: Why This Team -->
+            <section>
+                <span class="tag">Team</span>
+                <h2>Why an <span class="amber">STS</span> founder builds this</h2>
+                <div class="card" style="margin-bottom: 20px;">
+                    <h3>Science-Technology-Society Studies</h3>
+                    <p>The study of how knowledge, decisions, and influence propagate through networks of people and organizations.</p>
+                </div>
+                <p>Every knowledge system on the internet reduces to one question: <span class="amber">"who else?"</span></p>
+                <br>
+                <p>Who else searched for this. Who else bought this. Who else looks like you. Finding alignment among people is the foundational problem of the networked world.</p>
+                <br>
+                <p>STS provides the deep framework for understanding <em>what makes organizations similar in ways that predict shared behavior</em>. That is exactly what this product does.</p>
+            </section>
+
+            <!-- SLIDE 25: The STS Insight -->
+            <section class="center-slide">
+                <span class="tag">Core Insight</span>
+                <div class="quote" style="text-align:left; max-width:80%;">All internet and knowledge systems reduce to "who else?" &mdash; finding alignment among people.</div>
+                <br>
+                <p style="max-width:75%;">Search engines, recommendation algorithms, social networks, marketplaces &mdash; they all solve the same problem: connecting entities with similar patterns.</p>
+                <br>
+                <p style="max-width:75%;">Who Else? applies this to the highest-value version: <span class="amber">connecting sellers with buyers who match their best relationships.</span></p>
+            </section>
+
+            <!-- SLIDE 26: Vision — Near Term -->
+            <section>
+                <span class="tag">Vision</span>
+                <h2>Where this goes</h2>
+                <div class="card-row">
+                    <div class="card">
+                        <h3>Year 1-2</h3>
+                        <p>The best way for any B2B sales team to find their next 100 customers. Replace cold outreach with warm, reasoned targeting.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Year 3-5</h3>
+                        <p>The growth intelligence layer. Not just who to sell to, but how to position, what to say, and when to reach out.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 27: Vision — Long Term -->
+            <section class="center-slide">
+                <span class="tag">Long-Term Vision</span>
+                <p class="big-text" style="max-width:85%; text-align:center;">Every company's <span class="amber">growth engine</span>.</p>
+                <br>
+                <p style="max-width:75%;">A living model of your ideal customer that evolves as you grow. Automatically surfacing the right opportunities at the right time.</p>
+                <br>
+                <p style="max-width:75%;">Sales becomes less about hunting and more about responding to intelligence.</p>
+            </section>
+
+            <!-- SLIDE 28: The Ask -->
+            <section>
+                <span class="tag">The Ask</span>
+                <h2>What we need</h2>
+                <div class="card-row">
+                    <div class="card">
+                        <h3>$500K Pre-Seed</h3>
+                        <p>12 months of runway. Build core product. Sign first 20 customers from YC network.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Technical Co-Founder</h3>
+                        <p>ML/AI engineer with experience in embeddings, similarity search, and large-scale data systems.</p>
+                    </div>
+                    <div class="card">
+                        <h3>YC Network Access</h3>
+                        <p>First customers, first feedback, first proof points. The ideal proving ground.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 29: Closing -->
+            <section class="center-slide">
+                <p class="big-text" style="max-width:85%; text-align:center;">Your best customers are hiding in plain sight.</p>
+                <br>
+                <p style="max-width:70%;">You just need to ask the right question.</p>
+            </section>
+
+            <!-- SLIDE 30: Final -->
+            <section class="title-slide">
+                <div class="logo-text">Who <span class="amber">Else</span>?</div>
+                <div class="divider" style="margin: 20px auto;"></div>
+                <p class="subtitle">Your best customers are your best search query.</p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            transition: 'fade',
+            transitionSpeed: 'slow',
+            backgroundTransition: 'fade',
+            center: false,
+            width: 1280,
+            height: 720,
+            margin: 0,
+            controls: true,
+            controlsLayout: 'bottom-right',
+            progress: true,
+            slideNumber: true
+        });
+    </script>
+</body>
+</html>

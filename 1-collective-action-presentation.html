@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who Else? — Collective Action Platform</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+    <style>
+        :root {
+            --accent: #e7ad52;
+            --bg-dark: #1a1a1a;
+            --text-light: #e0e0e0;
+            --text-muted: #999;
+        }
+
+        .reveal {
+            font-family: Georgia, 'Times New Roman', serif;
+            color: var(--text-light);
+        }
+
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: Helvetica, Arial, sans-serif;
+            color: var(--accent);
+            text-transform: none;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .reveal h1 {
+            font-size: 2.8em;
+        }
+
+        .reveal h2 {
+            font-size: 2em;
+        }
+
+        .reveal h3 {
+            font-size: 1.4em;
+            color: var(--text-light);
+        }
+
+        .reveal p {
+            font-size: 0.95em;
+            line-height: 1.6;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .reveal .accent {
+            color: var(--accent);
+        }
+
+        .reveal .muted {
+            color: var(--text-muted);
+            font-size: 0.75em;
+        }
+
+        .reveal .big-number {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 4em;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1.1;
+            margin: 0.2em 0;
+        }
+
+        .reveal .big-quote {
+            font-size: 1.5em;
+            font-style: italic;
+            color: var(--text-light);
+            line-height: 1.4;
+            max-width: 750px;
+            margin: 0 auto;
+            border-left: 4px solid var(--accent);
+            padding-left: 30px;
+            text-align: left;
+        }
+
+        .reveal .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 800px;
+            margin: 30px auto 0;
+            text-align: left;
+        }
+
+        .reveal .comparison-grid .col {
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .reveal .comparison-grid .col.bad {
+            border: 1px solid #555;
+        }
+
+        .reveal .comparison-grid .col.good {
+            border: 1px solid var(--accent);
+        }
+
+        .reveal .comparison-grid h4 {
+            margin-top: 0;
+            font-size: 1em;
+        }
+
+        .reveal .step-list {
+            list-style: none;
+            padding: 0;
+            max-width: 700px;
+            margin: 20px auto 0;
+            text-align: left;
+        }
+
+        .reveal .step-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+            font-size: 0.85em;
+        }
+
+        .reveal .step-list li .step-num {
+            font-family: Helvetica, Arial, sans-serif;
+            color: var(--accent);
+            font-weight: 700;
+            margin-right: 12px;
+        }
+
+        .reveal .market-card {
+            display: inline-block;
+            background: rgba(231, 173, 82, 0.1);
+            border: 1px solid rgba(231, 173, 82, 0.3);
+            border-radius: 8px;
+            padding: 15px 25px;
+            margin: 8px;
+            font-size: 0.8em;
+        }
+
+        .reveal .timeline {
+            text-align: left;
+            max-width: 600px;
+            margin: 20px auto 0;
+        }
+
+        .reveal .timeline-item {
+            padding: 10px 0 10px 25px;
+            border-left: 2px solid var(--accent);
+            font-size: 0.8em;
+            position: relative;
+        }
+
+        .reveal .timeline-item::before {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: absolute;
+            left: -6px;
+            top: 14px;
+        }
+
+        .reveal .timeline-item strong {
+            color: var(--accent);
+            font-family: Helvetica, Arial, sans-serif;
+        }
+
+        .reveal .final-slide h1 {
+            font-size: 4em;
+            color: var(--accent);
+        }
+
+        .reveal .slide-subtitle {
+            font-size: 0.7em;
+            color: var(--text-muted);
+            margin-top: -10px;
+        }
+
+        .reveal section {
+            padding: 20px;
+        }
+
+        .reveal .fragment-list li {
+            opacity: 0.3;
+            transition: opacity 0.3s;
+        }
+
+        .reveal .fragment-list li.visible,
+        .reveal .fragment-list li.current-fragment {
+            opacity: 1;
+        }
+
+        .reveal table {
+            font-size: 0.7em;
+            margin: 20px auto;
+            border-collapse: collapse;
+        }
+
+        .reveal table th {
+            color: var(--accent);
+            font-family: Helvetica, Arial, sans-serif;
+            border-bottom: 2px solid var(--accent);
+            padding: 10px 15px;
+            text-align: left;
+        }
+
+        .reveal table td {
+            padding: 8px 15px;
+            border-bottom: 1px solid #333;
+            text-align: left;
+        }
+
+        .reveal .stat-row {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 30px;
+        }
+
+        .reveal .stat-item {
+            text-align: center;
+        }
+
+        .reveal .stat-item .stat-number {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .reveal .stat-item .stat-label {
+            font-size: 0.7em;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- Slide 1: Title -->
+            <section>
+                <h1>Who Else?</h1>
+                <h3>The Collective Action Platform</h3>
+                <p class="muted">Turning isolated wishes into group reality.</p>
+            </section>
+
+            <!-- Slide 2: The Story Opens -->
+            <section>
+                <h2>A Street Called Maple</h2>
+                <p>Fourteen houses. Nine families want solar panels.<br>None of them know it.</p>
+            </section>
+
+            <!-- Slide 3: Deepen the Story -->
+            <section>
+                <p class="big-quote">Each family looked at the price tag alone and said "maybe next year." Together, they'd save 40%.</p>
+            </section>
+
+            <!-- Slide 4: The Invisible Gap -->
+            <section>
+                <h2>The Gap</h2>
+                <p>Between <span class="accent">"I wish"</span> and <span class="accent">"we did"</span> there is a chasm.<br>No product bridges it.</p>
+            </section>
+
+            <!-- Slide 5: Name the Problem -->
+            <section>
+                <h2>Coordination Failure</h2>
+                <p>People want the same things as their neighbors.<br>They just never find out.</p>
+            </section>
+
+            <!-- Slide 6: The Scale of It -->
+            <section>
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-number">73%</div>
+                        <div class="stat-label">of homeowners would go solar<br>if it cost less</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">$15K</div>
+                        <div class="stat-label">average annual childcare cost<br>per US family</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">platforms designed for<br>group coordination</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 7: What People Try Today -->
+            <section>
+                <h2>Current "Solutions"</h2>
+                <p class="slide-subtitle">None of them work.</p>
+            </section>
+
+            <!-- Slide 8: Groupon -->
+            <section>
+                <h2>Groupon</h2>
+                <p>Discounts on things you'd buy anyway.<br>Never tackled things that <span class="accent">require</span> groups.</p>
+                <p class="muted">Peak valuation: $16B. Current: under $400M.</p>
+            </section>
+
+            <!-- Slide 9: Nextdoor -->
+            <section>
+                <h2>Nextdoor</h2>
+                <p>Built the neighborhood graph.<br>Monetized it with ads, not action.</p>
+                <p class="muted">A complaint board, not a coordination platform.</p>
+            </section>
+
+            <!-- Slide 10: Facebook Groups -->
+            <section>
+                <h2>Facebook Groups</h2>
+                <p>Aggregates people, not intent.<br>Optimized for engagement, not outcomes.</p>
+                <p class="muted">No thresholds. No transactions. No follow-through.</p>
+            </section>
+
+            <!-- Slide 11: The Insight -->
+            <section>
+                <h2>The Insight</h2>
+                <p class="big-quote">"Who else?" is the fundamental operation of the internet. Every platform that has ever scaled answered some version of this question.</p>
+            </section>
+
+            <!-- Slide 12: The STS Lens -->
+            <section>
+                <h2>An STS Founder</h2>
+                <p>Science-Technology-Society Studies taught me:<br>all knowledge systems reduce to one question.</p>
+                <p style="font-size: 1.3em; margin-top: 30px;"><span class="accent">Who else?</span></p>
+                <p class="muted">Google: who else has written about this?<br>
+                Amazon: who else has bought this?<br>
+                Twitter: who else is saying this?</p>
+            </section>
+
+            <!-- Slide 13: The Unsolved Version -->
+            <section>
+                <h2>The Unsolved Version</h2>
+                <p style="font-size: 1.6em;">Who else wants to <span class="accent">do</span> this?</p>
+                <p class="muted">This is the question nobody answers. Until now.</p>
+            </section>
+
+            <!-- Slide 14: Introducing the Product -->
+            <section>
+                <h1 style="font-size: 3.5em;">Who Else?</h1>
+                <p>The name <em>is</em> the product mechanic.</p>
+            </section>
+
+            <!-- Slide 15: How It Works -->
+            <section>
+                <h2>How It Works</h2>
+                <ul class="step-list">
+                    <li><span class="step-num">01</span> Express intent. Post a Who Else? tied to your location.</li>
+                    <li><span class="step-num">02</span> AI matches meaning. Not keywords &mdash; intent.</li>
+                    <li><span class="step-num">03</span> Hit the threshold. See the tipping point in real time.</li>
+                    <li><span class="step-num">04</span> Take action. We negotiate, coordinate, and close.</li>
+                    <li><span class="step-num">05</span> Build the network. One action leads to the next.</li>
+                </ul>
+            </section>
+
+            <!-- Slide 16: Example - Solar -->
+            <section>
+                <h2>Solar Group Installs</h2>
+                <div class="comparison-grid">
+                    <div class="col bad">
+                        <h4 style="color: #888;">Alone</h4>
+                        <p>$28,000 per home<br>8-week lead time<br>Individual negotiation</p>
+                    </div>
+                    <div class="col good">
+                        <h4>With Who Else?</h4>
+                        <p>$17,000 per home<br>Shared crew, one mobilization<br>Pre-negotiated group rate</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 17: Example - Daycare -->
+            <section>
+                <h2>Daycare Co-ops</h2>
+                <p>Five families. One shared nanny.<br>$900/month each instead of $2,200.</p>
+                <p class="muted">They lived three blocks apart. They never knew.</p>
+            </section>
+
+            <!-- Slide 18: Market Examples -->
+            <section>
+                <h2>Where It Works</h2>
+                <div>
+                    <span class="market-card">Solar installs</span>
+                    <span class="market-card">Childcare groups</span>
+                    <span class="market-card">Bulk groceries</span>
+                    <span class="market-card">Home renovation</span>
+                    <span class="market-card">Neighborhood internet</span>
+                    <span class="market-card">Co-working groups</span>
+                    <span class="market-card">Community gardens</span>
+                    <span class="market-card">Insurance negotiation</span>
+                    <span class="market-card">Speed bumps</span>
+                    <span class="market-card">CSA box splits</span>
+                </div>
+            </section>
+
+            <!-- Slide 19: Business Model -->
+            <section>
+                <h2>Business Model</h2>
+                <p style="font-size: 1.3em;"><span class="accent">8&ndash;15% take rate</span> on facilitated group transactions</p>
+                <p class="muted" style="margin-top: 30px;">
+                    We created the demand. We handled the coordination.<br>
+                    The participant still pays less than going alone.
+                </p>
+            </section>
+
+            <!-- Slide 20: Unit Economics -->
+            <section>
+                <h2>Unit Economics</h2>
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-number">$24K</div>
+                        <div class="stat-label">avg. group transaction</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">$2.4K</div>
+                        <div class="stat-label">revenue per coordination</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">75%</div>
+                        <div class="stat-label">gross margin</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 21: Market Size -->
+            <section>
+                <h2>Market Size</h2>
+                <p class="big-number">$5B+</p>
+                <p>US addressable market across solar, childcare, bulk purchasing, and community infrastructure.</p>
+                <p class="muted">Plus the markets that don't exist yet &mdash; because the coordination layer didn't exist.</p>
+            </section>
+
+            <!-- Slide 22: Why Now - AI -->
+            <section>
+                <h2>Why Now</h2>
+                <p>AI can finally match <span class="accent">intent</span>, not just keywords.</p>
+                <p class="muted" style="margin-top: 20px;">"Reduce my electricity bill" connects to "solar panel group buy."<br>
+                This was impossible three years ago.</p>
+            </section>
+
+            <!-- Slide 23: Why Now - Behavior -->
+            <section>
+                <h2>Group Messaging Is Habitual</h2>
+                <p>WhatsApp, iMessage, Discord, Slack &mdash;<br>people coordinate in groups every day.</p>
+                <p style="margin-top: 20px;">What's missing is the <span class="accent">discovery layer</span><br>that forms the right groups.</p>
+            </section>
+
+            <!-- Slide 24: Traction Plan -->
+            <section>
+                <h2>First 100 Users</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong>Weeks 1&ndash;4:</strong> One neighborhood. Solar. Door to door. 15&ndash;20 households.
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Weeks 5&ndash;8:</strong> Document the win. Hard numbers. Let the story spread.
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Weeks 9&ndash;16:</strong> Open new categories. Daycare, bulk buying, landscaping.
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Month 4&ndash;6:</strong> Prove the flywheel: do users come back for a second Who Else?
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 25: Competitive Moat -->
+            <section>
+                <h2>Defensibility</h2>
+                <ul class="step-list">
+                    <li><span class="step-num">01</span> <strong>Local network effects compound.</strong> Once a neighborhood runs 3&ndash;4 Who Else? actions, we become the default.</li>
+                    <li><span class="step-num">02</span> <strong>Intent data is proprietary.</strong> What people actually want to do together &mdash; no one else has this.</li>
+                    <li><span class="step-num">03</span> <strong>The brand is a verb.</strong> "Let's Who Else? this." Language is the deepest moat.</li>
+                </ul>
+            </section>
+
+            <!-- Slide 26: The Ask -->
+            <section>
+                <h2>The Ask</h2>
+                <p class="big-number">$500K</p>
+                <p>Seed round. Build, launch, prove it in one market.</p>
+                <div class="stat-row" style="margin-top: 30px;">
+                    <div class="stat-item">
+                        <div class="stat-number" style="font-size: 1.5em;">50%</div>
+                        <div class="stat-label">Engineering</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" style="font-size: 1.5em;">30%</div>
+                        <div class="stat-label">Community ops</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" style="font-size: 1.5em;">20%</div>
+                        <div class="stat-label">Design &amp; brand</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 27: 12-Month Milestones -->
+            <section>
+                <h2>12-Month Targets</h2>
+                <ul class="step-list">
+                    <li><span class="accent" style="font-weight: 700; margin-right: 12px;">1,000</span> successful group coordinations</li>
+                    <li><span class="accent" style="font-weight: 700; margin-right: 12px;">$2M+</span> in facilitated transactions</li>
+                    <li><span class="accent" style="font-weight: 700; margin-right: 12px;">60%</span> of users return for a second Who Else?</li>
+                    <li><span class="accent" style="font-weight: 700; margin-right: 12px;">3</span> metro areas</li>
+                </ul>
+            </section>
+
+            <!-- Slide 28: The Vision -->
+            <section>
+                <h2>The Vision</h2>
+                <p style="font-size: 1.2em;">Infrastructure for collective action.</p>
+                <p class="muted" style="margin-top: 20px;">An economy where "who else?" always has an answer.<br>
+                Where no one overpays for something a group could buy.<br>
+                Where no community improvement dies in someone's head.</p>
+            </section>
+
+            <!-- Slide 29: The Thesis -->
+            <section>
+                <p class="big-quote">The internet connected people to information. Then to each other. The next step is connecting people to shared action.</p>
+            </section>
+
+            <!-- Slide 30: Close -->
+            <section class="final-slide">
+                <h1>Who Else?</h1>
+                <p class="muted" style="margin-top: 40px;">whoelse.com &nbsp;|&nbsp; founder@whoelse.com</p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            transition: 'fade',
+            transitionSpeed: 'slow',
+            backgroundTransition: 'fade',
+            center: true,
+            width: 1200,
+            height: 700,
+            margin: 0.1
+        });
+    </script>
+</body>
+</html>

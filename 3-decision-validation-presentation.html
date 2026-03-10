@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who Else? — Decision Validation</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+    <style>
+        :root {
+            --amber: #F5A623;
+            --amber-light: #FFC857;
+            --amber-dim: #B8860B;
+            --amber-glow: rgba(245, 166, 35, 0.15);
+            --dark-bg: #0a0a0a;
+            --card-bg: #141414;
+            --text-muted: #888;
+        }
+
+        .reveal {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        .reveal .slides {
+            text-align: left;
+        }
+
+        .reveal .slides section {
+            padding: 40px 60px;
+        }
+
+        .reveal h1, .reveal h2, .reveal h3 {
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: -0.02em;
+        }
+
+        .reveal h1 {
+            font-size: 2.8em;
+            color: var(--amber);
+        }
+
+        .reveal h2 {
+            font-size: 2.0em;
+            color: #fff;
+            margin-bottom: 0.6em;
+        }
+
+        .reveal h3 {
+            font-size: 1.4em;
+            color: var(--amber);
+            margin-bottom: 0.4em;
+        }
+
+        .reveal p, .reveal li {
+            font-size: 0.85em;
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        .reveal .accent {
+            color: var(--amber);
+            font-weight: 600;
+        }
+
+        .reveal .big-number {
+            font-size: 3.5em;
+            font-weight: 800;
+            color: var(--amber);
+            line-height: 1.1;
+            margin: 0.2em 0;
+        }
+
+        .reveal .subtitle {
+            font-size: 1.1em;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-top: 0.3em;
+        }
+
+        .reveal .tag {
+            display: inline-block;
+            background: var(--amber-glow);
+            border: 1px solid var(--amber-dim);
+            color: var(--amber-light);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.65em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.8em;
+        }
+
+        .reveal .card {
+            background: var(--card-bg);
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin: 16px 0;
+        }
+
+        .reveal .card-amber {
+            border-left: 3px solid var(--amber);
+        }
+
+        .reveal .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .reveal .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        .reveal .grid-4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 14px;
+        }
+
+        .reveal .stat-card {
+            background: var(--card-bg);
+            border: 1px solid #222;
+            border-radius: 10px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .reveal .stat-card .stat-value {
+            font-size: 2.2em;
+            font-weight: 800;
+            color: var(--amber);
+            line-height: 1.2;
+        }
+
+        .reveal .stat-card .stat-label {
+            font-size: 0.65em;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .reveal .divider {
+            border: none;
+            border-top: 1px solid #333;
+            margin: 20px 0;
+        }
+
+        .reveal .quote {
+            font-size: 1.3em;
+            font-style: italic;
+            color: #aaa;
+            border-left: 3px solid var(--amber);
+            padding-left: 24px;
+            margin: 30px 0;
+            line-height: 1.5;
+        }
+
+        .reveal .hero-text {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+            max-width: 800px;
+        }
+
+        .reveal .label-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .reveal .vs-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7em;
+        }
+
+        .reveal .vs-table th {
+            color: var(--amber);
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 1px solid #333;
+            font-weight: 700;
+        }
+
+        .reveal .vs-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #1a1a1a;
+            color: #bbb;
+            vertical-align: top;
+        }
+
+        .reveal .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--amber);
+            color: #000;
+            font-weight: 800;
+            font-size: 0.8em;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .reveal .step-row {
+            display: flex;
+            align-items: flex-start;
+            margin: 14px 0;
+        }
+
+        .reveal .step-content {
+            flex: 1;
+        }
+
+        .reveal .step-content strong {
+            color: #fff;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .reveal .step-content span {
+            color: var(--text-muted);
+            font-size: 0.85em;
+        }
+
+        .reveal .center-slide {
+            text-align: center;
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reveal .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .reveal .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--amber-dim);
+        }
+
+        .reveal .timeline-item {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .reveal .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--amber);
+        }
+
+        .reveal .fade-muted {
+            color: #555;
+        }
+
+        .reveal ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .reveal ul li::before {
+            content: "\2014";
+            color: var(--amber);
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- SLIDE 1: Title -->
+            <section class="center-slide">
+                <p class="tag">Startup Idea #3</p>
+                <h1 style="font-size: 3.5em; margin-bottom: 0.1em;">Who Else?</h1>
+                <p style="font-size: 1.3em; color: #ccc; margin-top: 0;">Decision Validation Through Peer Matching</p>
+                <hr class="divider" style="width: 100px; margin: 30px auto;">
+                <p style="color: var(--text-muted); font-size: 0.8em;">Not reviews. Not ratings.<br>The people who stood where you stand.</p>
+            </section>
+
+            <!-- SLIDE 2: The Setup -->
+            <section class="center-slide">
+                <p class="hero-text">You need to choose a school for your kid.</p>
+            </section>
+
+            <!-- SLIDE 3: The Search -->
+            <section class="center-slide">
+                <p class="hero-text">So you read <span class="accent">200 reviews.</span></p>
+            </section>
+
+            <!-- SLIDE 4: The Problem -->
+            <section class="center-slide">
+                <p class="hero-text">Not one of them is from someone <span class="accent">like you.</span></p>
+                <p class="subtitle" style="margin-top: 30px;">Single parent. Remote worker. Kid with ADHD.<br>Moving from a big city to a small town.</p>
+            </section>
+
+            <!-- SLIDE 5: The Star Rating Problem -->
+            <section>
+                <h2>The review problem</h2>
+                <p class="subtitle" style="margin-bottom: 30px;">Averages erase context</p>
+                <div class="card card-amber">
+                    <p style="font-size: 1.1em; color: #fff; margin: 0;">A <span class="accent">4.2-star</span> school rating tells you what the average parent thinks.</p>
+                    <p style="color: var(--text-muted); margin: 10px 0 0 0;">But you are not the average parent. No one is.</p>
+                </div>
+                <div class="grid-3" style="margin-top: 24px;">
+                    <div class="stat-card">
+                        <div class="stat-value">4.2</div>
+                        <div class="stat-label">Average rating</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Reviews from someone in your situation</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">?</div>
+                        <div class="stat-label">Actual relevance to your decision</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: This scales -->
+            <section>
+                <h2>This isn't just schools</h2>
+                <p class="subtitle" style="margin-bottom: 24px;">Every major life decision has this problem</p>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="font-size: 1.0em;">Which doctor?</h3>
+                        <p style="font-size: 0.75em;">A 4.8-star surgeon means nothing if no reviewer shares your condition, insurance, or body.</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-size: 1.0em;">Buy or rent?</h3>
+                        <p style="font-size: 0.75em;">The "right" answer depends on your career stability, family plans, and risk tolerance.</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-size: 1.0em;">Move cities?</h3>
+                        <p style="font-size: 0.75em;">Austin is "great" -- but for a 25-year-old engineer or a 50-year-old teacher?</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-size: 1.0em;">Change careers?</h3>
+                        <p style="font-size: 0.75em;">Leave law for tech? Depends on $200K in loans vs. savings in the bank.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: What you actually want -->
+            <section class="center-slide">
+                <p class="hero-text">What you actually want is <span class="accent">someone who was in your situation</span></p>
+                <p class="subtitle" style="margin-top: 20px;">Who faced the same decision. With the same constraints.<br>And can tell you what happened next.</p>
+            </section>
+
+            <!-- SLIDE 8: Current Tools Fail — Yelp -->
+            <section>
+                <h2>Current tools fail</h2>
+                <table class="vs-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Platform</th>
+                            <th style="width: 35%;">What it does</th>
+                            <th style="width: 40%;">Why it fails</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="color: #fff; font-weight: 600;">Yelp / Google</td>
+                            <td>Aggregate star ratings</td>
+                            <td>Averages across all people. Erases your context entirely.</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #fff; font-weight: 600;">Reddit</td>
+                            <td>Crowdsourced advice threads</td>
+                            <td>Random, unstructured, unverified. You might find someone like you. Probably not.</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #fff; font-weight: 600;">Friends & family</td>
+                            <td>Personal recommendations</td>
+                            <td>Tiny sample size. They know you but may not know the domain.</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #fff; font-weight: 600;">NerdWallet / comparison sites</td>
+                            <td>Editorial rankings</td>
+                            <td>"Best for travel" -- best for whom? Affiliate-driven, not peer-driven.</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #fff; font-weight: 600;">ChatGPT</td>
+                            <td>AI-synthesized general advice</td>
+                            <td>No real peer data. Tells you what to consider, not what someone like you actually did.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- SLIDE 9: The core insight -->
+            <section class="center-slide">
+                <p class="tag">The Core Insight</p>
+                <p class="hero-text" style="font-size: 2.2em;">Every knowledge system on the internet<br>reduces to one question:</p>
+                <h1 style="font-size: 4em; margin-top: 20px;">"Who else?"</h1>
+            </section>
+
+            <!-- SLIDE 10: The "Who Else?" Framework -->
+            <section>
+                <h2>The "Who Else?" framework</h2>
+                <p class="subtitle" style="margin-bottom: 24px;">From STS (Science-Technology-Society) research</p>
+                <div class="grid-2">
+                    <div class="card card-amber">
+                        <h3 style="font-size: 0.9em;">Who else used this?</h3>
+                        <p style="font-size: 0.75em; color: var(--text-muted);">Trust. You trust a product when people like you trust it.</p>
+                    </div>
+                    <div class="card card-amber">
+                        <h3 style="font-size: 0.9em;">Who else decided this?</h3>
+                        <p style="font-size: 0.75em; color: var(--text-muted);">Validation. You feel confident when peers made the same call.</p>
+                    </div>
+                    <div class="card card-amber">
+                        <h3 style="font-size: 0.9em;">Who else is like me?</h3>
+                        <p style="font-size: 0.75em; color: var(--text-muted);">Relevance. Information is only useful if the source is relevant.</p>
+                    </div>
+                    <div class="card card-amber">
+                        <h3 style="font-size: 0.9em;">Who else had this outcome?</h3>
+                        <p style="font-size: 0.75em; color: var(--text-muted);">Prediction. Past outcomes of similar people predict yours.</p>
+                    </div>
+                </div>
+                <p style="margin-top: 20px; color: var(--amber); font-size: 0.85em;">Every review site is an impoverished version of this question.</p>
+            </section>
+
+            <!-- SLIDE 11: Introducing the product -->
+            <section class="center-slide">
+                <p class="tag">The Product</p>
+                <h1 style="font-size: 3em;">Who Else?</h1>
+                <p style="font-size: 1.2em; color: #ccc; max-width: 700px;">Describe your decision and situation.<br>Get matched to people who faced the same choice<br>with similar constraints.</p>
+            </section>
+
+            <!-- SLIDE 12: How it works -->
+            <section>
+                <h2>How it works</h2>
+                <div class="step-row">
+                    <span class="step-number">1</span>
+                    <div class="step-content">
+                        <strong>Describe your decision</strong>
+                        <span>Not a search query. A structured intake of your situation, constraints, priorities, and tradeoffs.</span>
+                    </div>
+                </div>
+                <div class="step-row">
+                    <span class="step-number">2</span>
+                    <div class="step-content">
+                        <strong>AI matches on context</strong>
+                        <span>LLMs parse your situation into decision vectors. We match on life circumstances, not demographics.</span>
+                    </div>
+                </div>
+                <div class="step-row">
+                    <span class="step-number">3</span>
+                    <div class="step-content">
+                        <strong>See your peers</strong>
+                        <span>12 people who faced a strikingly similar choice. See their reasoning, constraints, and what they chose.</span>
+                    </div>
+                </div>
+                <div class="step-row">
+                    <span class="step-number">4</span>
+                    <div class="step-content">
+                        <strong>Track outcomes</strong>
+                        <span>6 months later, 1 year later -- did it work out? A living dataset of decisions and consequences.</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 13: Example — University -->
+            <section>
+                <h2>Example: university selection</h2>
+                <div class="card card-amber" style="margin-bottom: 20px;">
+                    <p style="font-size: 0.85em; color: #fff; margin: 0;"><strong>Your situation:</strong> "Choosing between three universities for my daughter. She has ADHD, we're middle-income, Midwest, she wants environmental science. We care about support services and campus culture."</p>
+                </div>
+                <div class="card" style="background: #0d0d0d;">
+                    <p style="font-size: 0.85em; color: var(--amber); margin: 0 0 10px 0; font-weight: 600;">12 matched peers found</p>
+                    <div class="grid-3">
+                        <div style="text-align: center;">
+                            <div style="font-size: 2em; font-weight: 800; color: var(--amber);">3</div>
+                            <div style="font-size: 0.7em; color: var(--text-muted);">chose University A</div>
+                            <div style="font-size: 0.65em; color: #555;">2 happy, 1 transferred</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2em; font-weight: 800; color: var(--amber);">5</div>
+                            <div style="font-size: 0.7em; color: var(--text-muted);">chose University B</div>
+                            <div style="font-size: 0.65em; color: #555;">4 happy, 1 mixed</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2em; font-weight: 800; color: var(--amber);">4</div>
+                            <div style="font-size: 0.7em; color: var(--text-muted);">chose University C</div>
+                            <div style="font-size: 0.65em; color: #555;">3 happy, 1 regrets</div>
+                        </div>
+                    </div>
+                </div>
+                <p style="font-size: 0.75em; color: var(--text-muted); margin-top: 14px;">See their reasoning. Read their stories. Message them directly.</p>
+            </section>
+
+            <!-- SLIDE 14: Not reviews — peer network -->
+            <section class="center-slide">
+                <p class="hero-text">This is not a review platform.</p>
+                <p style="font-size: 1.3em; color: var(--amber); margin-top: 20px;">It's a decision peer network.</p>
+                <p class="subtitle" style="margin-top: 16px;">We don't ask "rate this thing."<br>We ask "tell us about a choice you made and how it turned out."</p>
+            </section>
+
+            <!-- SLIDE 15: Verticals — Education -->
+            <section>
+                <p class="tag">Vertical 1 — Launch</p>
+                <h2>Education</h2>
+                <div class="grid-2">
+                    <div>
+                        <ul>
+                            <li>University selection (launch vertical)</li>
+                            <li>K-12 school choice</li>
+                            <li>Graduate programs</li>
+                            <li>Trade school vs. college</li>
+                        </ul>
+                    </div>
+                    <div class="card card-amber">
+                        <div class="stat-value" style="font-size: 1.8em;">$2.5B</div>
+                        <div class="stat-label">US college advisory market</div>
+                        <p style="font-size: 0.75em; color: var(--text-muted); margin-top: 10px;">Families pay $5K-$50K for consultants who do manual "who else?" matching.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 16: Verticals — Healthcare -->
+            <section>
+                <p class="tag">Vertical 2</p>
+                <h2>Healthcare</h2>
+                <div class="grid-2">
+                    <div>
+                        <ul>
+                            <li>Choosing a doctor or specialist</li>
+                            <li>Treatment decisions</li>
+                            <li>Insurance plan selection</li>
+                            <li>Facility comparison</li>
+                        </ul>
+                    </div>
+                    <div class="card card-amber">
+                        <div class="stat-value" style="font-size: 1.8em;">$3B+</div>
+                        <div class="stat-label">Healthcare decision support market</div>
+                        <p style="font-size: 0.75em; color: var(--text-muted); margin-top: 10px;">Companies like Amino, Ribbon Health are funded. None do peer matching.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 17: Verticals — Real Estate & Career -->
+            <section>
+                <p class="tag">Verticals 3 & 4</p>
+                <h2>Real estate & career</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="font-size: 1.0em;">Real Estate</h3>
+                        <ul style="font-size: 0.8em;">
+                            <li>Buy vs. rent</li>
+                            <li>Where to live</li>
+                            <li>Neighborhood selection</li>
+                        </ul>
+                        <div style="margin-top: 12px;">
+                            <span class="stat-value" style="font-size: 1.4em;">$15B+</span>
+                            <span class="stat-label" style="display: block;">relocation + RE tech market</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-size: 1.0em;">Career Changes</h3>
+                        <ul style="font-size: 0.8em;">
+                            <li>Industry switches</li>
+                            <li>Grad school vs. experience</li>
+                            <li>Relocation for work</li>
+                        </ul>
+                        <div style="margin-top: 12px;">
+                            <span class="stat-value" style="font-size: 1.4em;">47M</span>
+                            <span class="stat-label" style="display: block;">Americans changed jobs in 2023</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 18: Business Model Overview -->
+            <section>
+                <h2>Business model</h2>
+                <p class="subtitle" style="margin-bottom: 24px;">Three revenue streams, scaling with the platform</p>
+                <div class="grid-3">
+                    <div class="card card-amber" style="text-align: center;">
+                        <h3 style="font-size: 0.9em;">Freemium Consumer</h3>
+                        <p style="font-size: 0.7em; color: var(--text-muted);">Free: 3 matches per decision<br>Premium: $15/mo or $99/yr<br>Decision packs: $29-$49</p>
+                    </div>
+                    <div class="card card-amber" style="text-align: center;">
+                        <h3 style="font-size: 0.9em;">Affiliate + Referral</h3>
+                        <p style="font-size: 0.7em; color: var(--text-muted);">When decisions involve transactions (mortgage, insurance, moving). 15-25% take rate.</p>
+                    </div>
+                    <div class="card card-amber" style="text-align: center;">
+                        <h3 style="font-size: 0.9em;">B2B Licensing</h3>
+                        <p style="font-size: 0.7em; color: var(--text-muted);">Universities: $25-100K/yr<br>Health systems: $50-200K/yr<br>Employers: $10-50K/yr</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 19: Unit Economics -->
+            <section>
+                <h2>Unit economics (Year 2 target)</h2>
+                <div class="grid-4" style="margin-top: 30px;">
+                    <div class="stat-card">
+                        <div class="stat-value" style="font-size: 1.8em;">$40</div>
+                        <div class="stat-label">Consumer ARPU / year</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" style="font-size: 1.8em;">$15</div>
+                        <div class="stat-label">CAC</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" style="font-size: 1.8em;">$120</div>
+                        <div class="stat-label">LTV (3-year)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" style="font-size: 1.8em;">$50K</div>
+                        <div class="stat-label">B2B ACV (blended)</div>
+                    </div>
+                </div>
+                <p style="font-size: 0.75em; color: var(--text-muted); margin-top: 20px; text-align: center;">Organic + content-driven growth. Decisions recur across life stages.</p>
+            </section>
+
+            <!-- SLIDE 20: TAM -->
+            <section>
+                <h2>Market size</h2>
+                <p class="subtitle" style="margin-bottom: 20px;">$25B+ across decision verticals</p>
+                <div class="grid-2">
+                    <div>
+                        <div class="stat-card" style="margin-bottom: 14px;">
+                            <div class="stat-value" style="font-size: 1.6em;">$4.5B</div>
+                            <div class="stat-label">Online reviews market (growing 10%+/yr)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="font-size: 1.6em;">$2.5B</div>
+                            <div class="stat-label">College advisory (US)</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="stat-card" style="margin-bottom: 14px;">
+                            <div class="stat-value" style="font-size: 1.6em;">$3B+</div>
+                            <div class="stat-label">Healthcare decision support</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="font-size: 1.6em;">$15B+</div>
+                            <div class="stat-label">Real estate advisory + relocation</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 21: Why Now -->
+            <section>
+                <h2>Why now</h2>
+                <div class="step-row">
+                    <span class="step-number">1</span>
+                    <div class="step-content">
+                        <strong>LLMs can parse complex life context</strong>
+                        <span>Before 2023, matching on "single parent, remote worker, kid with ADHD, moving from Chicago" required rigid taxonomies. Now it's a prompt.</span>
+                    </div>
+                </div>
+                <div class="step-row">
+                    <span class="step-number">2</span>
+                    <div class="step-content">
+                        <strong>Review fatigue is peaking</strong>
+                        <span>Fake reviews, pay-to-play, review bombing. Reddit's growth proves people want real humans in real situations.</span>
+                    </div>
+                </div>
+                <div class="step-row">
+                    <span class="step-number">3</span>
+                    <div class="step-content">
+                        <strong>Decision complexity is rising</strong>
+                        <span>Remote work, healthcare costs, student debt, housing crisis. Higher-stakes decisions with less reliable information.</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 22: Traction plan -->
+            <section>
+                <h2>Traction plan</h2>
+                <p class="subtitle" style="margin-bottom: 20px;">Start with university selection</p>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong style="color: #fff;">Months 1-2: Seed the network</strong>
+                        <p style="font-size: 0.75em;">Partner with 5-10 counselors, 20-30 parent communities. Recruit 500 decision contributors.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <strong style="color: #fff;">Months 3-4: Launch "Who Else Chose?"</strong>
+                        <p style="font-size: 0.75em;">Enter your kid's profile. See matched peers. Free for first 3 matches.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <strong style="color: #fff;">Months 4-6: Content + campus pilots</strong>
+                        <p style="font-size: 0.75em;">Decision stories for SEO. Approach 10 universities for pilot partnerships.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <strong style="color: #fff;">Month 6 targets</strong>
+                        <p style="font-size: 0.75em;">2K contributors / 10K users / 500 paid / 3 university pilots / $50K ARR</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 23: Competitive moat -->
+            <section>
+                <h2>Competitive moat</h2>
+                <div class="grid-2">
+                    <div class="card card-amber">
+                        <h3 style="font-size: 0.9em;">Network effects</h3>
+                        <p style="font-size: 0.75em; color: var(--text-muted);">Every decision shared makes the next match better. This compounds over time and across verticals.</p>
+                    </div>
+                    <div class="card card-amber">
+                        <h3 style="font-size: 0.9em;">Context matching model</h3>
+                        <p style="font-size: 0.75em; color: var(--text-muted);">Matches on full decision context, not demographics. Built on STS framework for "similarity."</p>
+                    </div>
+                    <div class="card card-amber">
+                        <h3 style="font-size: 0.9em;">Outcome data</h3>
+                        <p style="font-size: 0.75em; color: var(--text-muted);">The world's largest dataset of decisions and consequences, indexed by life context. No one else collects this.</p>
+                    </div>
+                    <div class="card card-amber">
+                        <h3 style="font-size: 0.9em;">Trust</h3>
+                        <p style="font-size: 0.75em; color: var(--text-muted);">People share sensitive context. Trust takes years to build, seconds to lose. First-mover advantage matters.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 24: Why this team -->
+            <section>
+                <h2>Why this team</h2>
+                <p class="subtitle" style="margin-bottom: 24px;">STS (Science-Technology-Society Studies) background</p>
+                <div class="card card-amber">
+                    <p style="font-size: 0.85em; color: #fff; margin: 0;">This is not a technical insight dressed up as a startup.<br>It is a <span class="accent">theoretical insight</span> made actionable by new technology.</p>
+                </div>
+                <div style="margin-top: 20px;">
+                    <ul>
+                        <li>Deep understanding of how people <em>actually</em> process information and make decisions</li>
+                        <li>Framework for what "similarity" means in decision contexts -- not just demographics</li>
+                        <li>Ethical grounding in power, bias, and the politics of classification</li>
+                    </ul>
+                </div>
+                <p style="font-size: 0.8em; color: var(--text-muted); margin-top: 16px;">STS has studied knowledge systems for decades. The finding: it always reduces to "who else?"</p>
+            </section>
+
+            <!-- SLIDE 25: Platform vision -->
+            <section>
+                <h2>Phase 2 and beyond</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="font-size: 0.9em;">Months 6-12</h3>
+                        <p style="font-size: 0.75em; color: var(--text-muted);">Expand to healthcare (choosing a doctor) and real estate (choosing where to live). Same playbook, higher stakes, larger transactions.</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-size: 0.9em;">Year 2+</h3>
+                        <p style="font-size: 0.75em; color: var(--text-muted);">Open matching engine + API. Any platform can embed "who else?" matching. Become infrastructure.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 26: The decision graph -->
+            <section class="center-slide">
+                <p class="tag">The Vision</p>
+                <h1 style="font-size: 2.8em;">The world's<br><span style="color: var(--amber);">decision graph</span></h1>
+                <p class="subtitle" style="margin-top: 20px; max-width: 650px;">A structured, searchable, AI-matched network of human decisions and their outcomes -- indexed by the life context of the people who made them.</p>
+            </section>
+
+            <!-- SLIDE 27: In five years -->
+            <section class="center-slide">
+                <p class="hero-text" style="font-size: 1.5em;">In five years, before anyone makes a major life decision --</p>
+                <p style="font-size: 1.1em; color: var(--text-muted); margin-top: 16px;">which school, which doctor, where to live,<br>whether to change careers, which treatment to pursue --</p>
+                <p style="font-size: 1.3em; color: var(--amber); margin-top: 20px; font-weight: 600;">they check Who Else?</p>
+            </section>
+
+            <!-- SLIDE 28: In ten years -->
+            <section class="center-slide">
+                <p class="hero-text" style="font-size: 1.5em;">In ten years, the question</p>
+                <p class="quote" style="border: none; text-align: center; padding: 0; font-size: 1.4em; color: #fff;">"Who else was in my situation, and what did they do?"</p>
+                <p style="font-size: 1.1em; color: var(--text-muted);">becomes as natural as a Google search.</p>
+            </section>
+
+            <!-- SLIDE 29: The insight -->
+            <section class="center-slide">
+                <p class="hero-text" style="font-size: 1.4em; max-width: 750px;">The most valuable information on the internet is not facts, not opinions, not ratings.</p>
+                <p style="font-size: 1.3em; color: var(--amber); margin-top: 24px; font-weight: 600;">It is the experience of someone<br>who was in your exact situation.</p>
+            </section>
+
+            <!-- SLIDE 30: Close -->
+            <section class="center-slide">
+                <h1 style="font-size: 5em; margin-bottom: 0;">Who Else?</h1>
+                <hr class="divider" style="width: 80px; margin: 30px auto;">
+                <p style="font-size: 1.1em; color: var(--text-muted);">Decision validation through peer matching.</p>
+                <p style="font-size: 0.85em; color: #555; margin-top: 40px;">Not reviews. Not ratings. Not rankings.<br>The people who stood where you stand.</p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            transition: 'fade',
+            transitionSpeed: 'slow',
+            backgroundTransition: 'fade',
+            center: false,
+            width: 1280,
+            height: 720,
+            margin: 0.04,
+            controls: true,
+            progress: true,
+            slideNumber: true
+        });
+    </script>
+</body>
+</html>

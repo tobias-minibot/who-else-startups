@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who Else? -- The Anti-Feed Social Network</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+    <style>
+        :root {
+            --amber: #D4A017;
+            --amber-light: #F5C842;
+            --amber-dim: #8B6914;
+            --dark-bg: #0A0A0A;
+            --dark-card: #141414;
+            --text-muted: #888888;
+        }
+
+        .reveal {
+            background: var(--dark-bg);
+        }
+
+        .reveal h1, .reveal h2, .reveal h3 {
+            text-transform: none;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .reveal h1 {
+            font-size: 2.8em;
+            color: var(--amber);
+        }
+
+        .reveal h2 {
+            font-size: 2em;
+            color: var(--amber-light);
+        }
+
+        .reveal h3 {
+            font-size: 1.4em;
+            color: var(--amber);
+        }
+
+        .reveal p, .reveal li {
+            font-weight: 300;
+            line-height: 1.6;
+            color: #E0E0E0;
+        }
+
+        .reveal .text-muted {
+            color: var(--text-muted);
+            font-size: 0.85em;
+        }
+
+        .reveal .highlight {
+            color: var(--amber);
+            font-weight: 600;
+        }
+
+        .reveal .big-number {
+            font-size: 4.5em;
+            font-weight: 800;
+            color: var(--amber);
+            line-height: 1;
+            margin: 0.2em 0;
+        }
+
+        .reveal .prompt-box {
+            background: var(--dark-card);
+            border: 2px solid var(--amber-dim);
+            border-radius: 12px;
+            padding: 30px 40px;
+            max-width: 700px;
+            margin: 30px auto;
+            text-align: left;
+        }
+
+        .reveal .prompt-input {
+            font-size: 1.3em;
+            color: var(--amber-light);
+            font-style: italic;
+            border-left: 3px solid var(--amber);
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+
+        .reveal .versus-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .reveal .vs-label {
+            color: var(--amber);
+            font-weight: 800;
+            font-size: 1.5em;
+        }
+
+        .reveal .strikethrough {
+            text-decoration: line-through;
+            color: #666;
+        }
+
+        .reveal .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        .reveal .card {
+            background: var(--dark-card);
+            border: 1px solid #2A2A2A;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: left;
+        }
+
+        .reveal .card h3 {
+            margin-top: 0;
+            font-size: 1.1em;
+        }
+
+        .reveal .card p {
+            font-size: 0.8em;
+            margin-bottom: 0;
+        }
+
+        .reveal .tier-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            max-width: 850px;
+            margin: 20px auto;
+        }
+
+        .reveal .tier {
+            background: var(--dark-card);
+            border: 1px solid #2A2A2A;
+            border-radius: 10px;
+            padding: 22px 18px;
+            text-align: center;
+        }
+
+        .reveal .tier.featured {
+            border-color: var(--amber);
+        }
+
+        .reveal .tier .price {
+            font-size: 2em;
+            font-weight: 800;
+            color: var(--amber);
+            margin: 8px 0;
+        }
+
+        .reveal .tier .price-label {
+            font-size: 0.7em;
+            color: var(--text-muted);
+        }
+
+        .reveal .tier ul {
+            text-align: left;
+            font-size: 0.65em;
+            list-style: none;
+            padding: 0;
+        }
+
+        .reveal .tier ul li::before {
+            content: "\2713 ";
+            color: var(--amber);
+        }
+
+        .reveal .phase-list {
+            text-align: left;
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        .reveal .phase-list .phase {
+            margin-bottom: 18px;
+            padding-left: 20px;
+            border-left: 3px solid var(--amber-dim);
+        }
+
+        .reveal .phase-list .phase-title {
+            color: var(--amber);
+            font-weight: 700;
+            font-size: 0.95em;
+        }
+
+        .reveal .phase-list .phase p {
+            font-size: 0.75em;
+            margin: 4px 0 0 0;
+            color: #BBB;
+        }
+
+        .reveal .competitor-row {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 15px;
+            text-align: left;
+            max-width: 750px;
+            margin: 8px auto;
+            padding: 10px 15px;
+            background: var(--dark-card);
+            border-radius: 8px;
+            align-items: center;
+        }
+
+        .reveal .competitor-row .name {
+            color: var(--amber);
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .reveal .competitor-row .diff {
+            font-size: 0.75em;
+            color: #BBB;
+        }
+
+        .reveal .closing-text {
+            font-size: 3.5em;
+            font-weight: 800;
+            color: var(--amber);
+            letter-spacing: -0.03em;
+        }
+
+        .reveal ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .reveal ul li {
+            margin-bottom: 12px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .reveal ul li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 10px;
+            width: 8px;
+            height: 8px;
+            background: var(--amber);
+            border-radius: 50%;
+        }
+
+        .reveal .no-bullets li::before {
+            display: none;
+        }
+
+        .reveal blockquote {
+            border-left: 4px solid var(--amber);
+            padding: 15px 30px;
+            font-style: italic;
+            background: rgba(212, 160, 23, 0.05);
+            width: auto;
+            margin: 20px auto;
+            max-width: 700px;
+        }
+
+        .reveal .section-label {
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 0.65em;
+            color: var(--amber-dim);
+            margin-bottom: -10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- Slide 1: Title -->
+            <section>
+                <h1>Who Else?</h1>
+                <p style="font-size: 1.3em; color: #CCC; margin-top: -10px;">The Anti-Feed Social Network</p>
+                <p class="text-muted" style="margin-top: 40px;">Y Combinator Application // 2026</p>
+            </section>
+
+            <!-- Slide 2: The scene -->
+            <section>
+                <p class="section-label">A familiar story</p>
+                <h2>You open Instagram.</h2>
+            </section>
+
+            <!-- Slide 3: The scroll -->
+            <section>
+                <p class="big-number">45</p>
+                <p style="font-size: 1.3em;">minutes later, you've seen<br><span class="highlight">200 posts</span> from people you barely know.</p>
+            </section>
+
+            <!-- Slide 4: The close -->
+            <section>
+                <h2>You close the app<br>feeling worse.</h2>
+                <p style="font-size: 1.3em; margin-top: 30px; color: var(--text-muted);">You connected with nobody.</p>
+            </section>
+
+            <!-- Slide 5: The question -->
+            <section>
+                <h2>What went wrong with<br>social media?</h2>
+            </section>
+
+            <!-- Slide 6: It became media -->
+            <section>
+                <div class="versus-grid">
+                    <div style="text-align: right;">
+                        <p class="strikethrough" style="font-size: 1.8em;">Social</p>
+                    </div>
+                    <div class="vs-label">+</div>
+                    <div style="text-align: left;">
+                        <p style="font-size: 1.8em; font-weight: 700;">Media</p>
+                    </div>
+                </div>
+                <p style="margin-top: 40px; font-size: 1.2em;">It became <span class="highlight">media</span>, not <span class="highlight">social</span>.</p>
+                <p class="text-muted">The social part disappeared somewhere around 2015.</p>
+            </section>
+
+            <!-- Slide 7: The feed is the problem -->
+            <section>
+                <p class="section-label">Root cause</p>
+                <h2>The feed is the problem.</h2>
+                <p style="font-size: 1.1em; max-width: 650px; margin: 20px auto;">It serves <span class="highlight">content</span>, not <span class="highlight">connection</span>.<br>It starts with what the algorithm wants you to see,<br>not with what you actually need.</p>
+            </section>
+
+            <!-- Slide 8: What the feed optimizes for -->
+            <section>
+                <h3>Every feed optimizes for one thing:</h3>
+                <p class="big-number" style="font-size: 3em;">Time on screen</p>
+                <p style="color: var(--text-muted); font-size: 1.1em;">Not connection. Not meaning. Not answers.<br>Just... more scrolling.</p>
+            </section>
+
+            <!-- Slide 9: The original promise -->
+            <section>
+                <h2>The internet was supposed<br>to answer one question.</h2>
+            </section>
+
+            <!-- Slide 10: The insight -->
+            <section>
+                <h1 style="font-size: 3.5em;">Who else?</h1>
+                <p style="font-size: 1.15em; max-width: 600px; margin: 25px auto; color: #CCC;">Who else knows this? Who else needs this?<br>Who else feels this way?</p>
+                <p class="text-muted">Every knowledge system on the internet is trying to answer this.<br>None of them answer it directly.</p>
+            </section>
+
+            <!-- Slide 11: The product -->
+            <section>
+                <p class="section-label">The Product</p>
+                <h2>Open the app.<br>Type what's on your mind.<br>Get matched to real people.</h2>
+            </section>
+
+            <!-- Slide 12: The UX -->
+            <section>
+                <p class="section-label">The entire UX</p>
+                <div class="prompt-box">
+                    <p style="color: var(--text-muted); font-size: 0.85em; margin: 0 0 10px 0;">What's on your mind?</p>
+                    <p class="prompt-input">Who else...?</p>
+                </div>
+                <p class="text-muted" style="margin-top: 20px;">One text field. That's the product.</p>
+            </section>
+
+            <!-- Slide 13: How it works -->
+            <section>
+                <h2>Intent-based matching</h2>
+                <p style="font-size: 1.1em; max-width: 650px; margin: 20px auto;">You declare what you need. AI-powered semantic matching finds the people who share that need. No profiles to browse. No content to scroll. Just <span class="highlight">people who get it</span>.</p>
+            </section>
+
+            <!-- Slide 14: What's gone -->
+            <section>
+                <h2>What we removed</h2>
+                <ul style="font-size: 1.1em; max-width: 500px; margin: 20px auto;" class="no-bullets">
+                    <li style="padding-left: 0;"><span class="strikethrough">Feed</span></li>
+                    <li style="padding-left: 0;"><span class="strikethrough">Likes</span></li>
+                    <li style="padding-left: 0;"><span class="strikethrough">Followers</span></li>
+                    <li style="padding-left: 0;"><span class="strikethrough">Algorithm</span></li>
+                    <li style="padding-left: 0;"><span class="strikethrough">Infinite scroll</span></li>
+                    <li style="padding-left: 0;"><span class="strikethrough">Ads</span></li>
+                </ul>
+                <p class="text-muted" style="margin-top: 20px;">Everything that made social media bad for people.</p>
+            </section>
+
+            <!-- Slide 15: Use case 1 -->
+            <section>
+                <div class="prompt-box">
+                    <p style="color: var(--text-muted); font-size: 0.85em; margin: 0 0 10px 0;">Interests</p>
+                    <p class="prompt-input">"Who else is learning Mandarin in Brooklyn?"</p>
+                </div>
+                <div class="prompt-box">
+                    <p style="color: var(--text-muted); font-size: 0.85em; margin: 0 0 10px 0;">Problems</p>
+                    <p class="prompt-input">"Who else just got diagnosed with ADHD at 35?"</p>
+                </div>
+            </section>
+
+            <!-- Slide 16: Use case 2 -->
+            <section>
+                <div class="prompt-box">
+                    <p style="color: var(--text-muted); font-size: 0.85em; margin: 0 0 10px 0;">Professional</p>
+                    <p class="prompt-input">"Who else is a solo founder who can't figure out pricing?"</p>
+                </div>
+                <div class="prompt-box">
+                    <p style="color: var(--text-muted); font-size: 0.85em; margin: 0 0 10px 0;">Existential</p>
+                    <p class="prompt-input">"Who else can't sleep and wants to talk about the cosmos?"</p>
+                </div>
+            </section>
+
+            <!-- Slide 17: The difference -->
+            <section>
+                <h2>Every session starts with<br><span class="highlight">your intent</span></h2>
+                <p style="font-size: 1.15em; margin-top: 20px;">Not someone else's content.<br>Not an algorithm's guess.<br>Not a company's ad placement.</p>
+                <p style="color: var(--amber); font-size: 1.1em; margin-top: 30px;">Your words. Your need. Your people.</p>
+            </section>
+
+            <!-- Slide 18: Market -->
+            <section>
+                <p class="section-label">Market</p>
+                <p class="big-number">50M+</p>
+                <p style="font-size: 1.2em;">Americans have significantly curtailed<br>social media use.</p>
+                <p class="text-muted" style="margin-top: 20px;">They didn't stop wanting connection.<br>They stopped wanting feeds.</p>
+            </section>
+
+            <!-- Slide 19: Why now -->
+            <section>
+                <p class="section-label">Why Now</p>
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>Social media backlash</h3>
+                        <p>Surgeon General advisory. Youth mental health crisis. "Delete Instagram" is mainstream.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Loneliness epidemic</h3>
+                        <p>WHO declared loneliness a global health priority. People need new connection infrastructure.</p>
+                    </div>
+                    <div class="card">
+                        <h3>AI enables matching</h3>
+                        <p>Semantic embeddings can match intent, not just keywords. "Who else?" is now technically possible at scale.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Incumbents can't follow</h3>
+                        <p>Removing the feed means removing the ad model. They are structurally trapped.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 20: Business model intro -->
+            <section>
+                <h2>No feed = no ads.</h2>
+                <p style="font-size: 1.2em; margin-top: 20px;">This isn't a philosophy.<br>It's a <span class="highlight">structural fact</span>.</p>
+                <p class="text-muted" style="margin-top: 25px;">There is nothing to put ads on. Which means we are<br>permanently aligned with our users.</p>
+            </section>
+
+            <!-- Slide 21: Pricing -->
+            <section>
+                <p class="section-label">Business Model</p>
+                <div class="tier-grid">
+                    <div class="tier">
+                        <h3 style="font-size: 0.95em;">Free</h3>
+                        <p class="price">$0</p>
+                        <ul>
+                            <li>3 prompts per day</li>
+                            <li>Basic matching</li>
+                            <li>1:1 conversations</li>
+                        </ul>
+                    </div>
+                    <div class="tier featured">
+                        <h3 style="font-size: 0.95em;">Who Else+</h3>
+                        <p class="price">$8<span class="price-label">/mo</span></p>
+                        <ul>
+                            <li>Unlimited prompts</li>
+                            <li>Deeper matching</li>
+                            <li>Conversation history</li>
+                            <li>Group matching</li>
+                        </ul>
+                    </div>
+                    <div class="tier">
+                        <h3 style="font-size: 0.95em;">Pro</h3>
+                        <p class="price">$20<span class="price-label">/mo</span></p>
+                        <ul>
+                            <li>Professional use</li>
+                            <li>Mentorship matching</li>
+                            <li>Team compatibility</li>
+                            <li>Event-based matching</li>
+                        </ul>
+                    </div>
+                </div>
+                <p class="text-muted" style="margin-top: 15px;">Target: 1M subscribers at ~$10 blended = $120M ARR</p>
+            </section>
+
+            <!-- Slide 22: Traction plan -->
+            <section>
+                <p class="section-label">Go to Market</p>
+                <h2 style="font-size: 1.5em; margin-bottom: 20px;">Movement before product</h2>
+                <div class="phase-list">
+                    <div class="phase">
+                        <span class="phase-title">Phase 1: Cultural moment (M1-3)</span>
+                        <p>Launch "Who Else?" as a meme and movement. Partner with digital wellness communities. 100K waitlist.</p>
+                    </div>
+                    <div class="phase">
+                        <span class="phase-title">Phase 2: Closed beta (M4-8)</span>
+                        <p>New parents, career changers, indie founders. High-urgency "who else?" needs. 10K users, 60%+ retention.</p>
+                    </div>
+                    <div class="phase">
+                        <span class="phase-title">Phase 3: Open launch (M9-14)</span>
+                        <p>The anti-social-media. Campus expansion. 500K users, 50K paid.</p>
+                    </div>
+                    <div class="phase">
+                        <span class="phase-title">Phase 4: Platform (M15-24)</span>
+                        <p>Group matching, local meetups, enterprise API. 5M users, 500K paid.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 23: Competitive landscape -->
+            <section>
+                <p class="section-label">Competitive Landscape</p>
+                <div class="competitor-row">
+                    <span class="name">BeReal</span>
+                    <span class="diff">Still a feed. Smaller, but still content-centric.</span>
+                </div>
+                <div class="competitor-row">
+                    <span class="name">Mastodon</span>
+                    <span class="diff">Decentralized feeds are still feeds.</span>
+                </div>
+                <div class="competitor-row">
+                    <span class="name">Geneva</span>
+                    <span class="diff">Pre-formed groups. You must know what you want before you arrive.</span>
+                </div>
+                <div class="competitor-row">
+                    <span class="name">Bumble BFF</span>
+                    <span class="diff">Profile-based, not intent-based. Static identity, not dynamic need.</span>
+                </div>
+                <div class="competitor-row">
+                    <span class="name">Meta / X / TikTok</span>
+                    <span class="diff">Their revenue requires the feed. They cannot remove it.</span>
+                </div>
+            </section>
+
+            <!-- Slide 24: The moat -->
+            <section>
+                <h2>Our moat is<br><span class="highlight">radical simplicity</span>.</h2>
+                <p style="font-size: 1.1em; max-width: 650px; margin: 25px auto;">Every incumbent has organizational gravity pulling them toward more features, more content, more engagement. We have one feature. Copying us means becoming us.</p>
+            </section>
+
+            <!-- Slide 25: Why this team -->
+            <section>
+                <p class="section-label">Why This Team</p>
+                <h2 style="font-size: 1.6em;">STS: the discipline that studies what<br>technology should do for people.</h2>
+                <p style="font-size: 1.05em; max-width: 650px; margin: 20px auto;">Science-Technology-Society Studies. The academic field built to see exactly where social media went wrong -- and what it should have been instead.</p>
+            </section>
+
+            <!-- Slide 26: The STS insight -->
+            <section>
+                <blockquote>
+                    "Every information system on the internet -- search, social, forums, recommendations -- is ultimately trying to answer one question: <span class="highlight">who else?</span> None of them answer it directly. They all mediate through content. We strip away the mediation."
+                </blockquote>
+            </section>
+
+            <!-- Slide 27: The anti-social-media movement -->
+            <section>
+                <p class="section-label">The Movement</p>
+                <h2>We are not building a<br>better social network.</h2>
+                <p style="font-size: 1.2em; margin-top: 20px;">We are building the <span class="highlight">anti-social-media</span>.</p>
+                <p class="text-muted" style="margin-top: 25px;">Counter-positioned against everything.<br>No feed. No algorithm. No content. No ads.<br>Just people finding people.</p>
+            </section>
+
+            <!-- Slide 28: Vision -->
+            <section>
+                <p class="section-label">Vision</p>
+                <h2>What social media<br>should have been.</h2>
+                <p style="font-size: 1.1em; max-width: 650px; margin: 25px auto;">A product that gets better by connecting you <span class="highlight">faster</span>, not by keeping you <span class="highlight">longer</span>. Where the business model depends on you finding what you need, not on you staying to see one more thing.</p>
+            </section>
+
+            <!-- Slide 29: The promise -->
+            <section>
+                <h2>The future of social networking<br>is not a better feed.</h2>
+                <p style="font-size: 1.4em; margin-top: 30px; color: var(--amber);">It's no feed at all.</p>
+            </section>
+
+            <!-- Slide 30: Close -->
+            <section>
+                <p class="closing-text">Who Else?</p>
+                <div class="prompt-box" style="margin-top: 40px;">
+                    <p class="prompt-input" style="margin: 0;">"Who else thinks social media should actually be social?"</p>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            transition: 'fade',
+            transitionSpeed: 'slow',
+            backgroundTransition: 'fade',
+            center: true,
+            width: 1200,
+            height: 700,
+            margin: 0.1
+        });
+    </script>
+</body>
+</html>

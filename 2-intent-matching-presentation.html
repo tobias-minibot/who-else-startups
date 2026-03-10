@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who Else? — Real-Time Intent Matching</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+    <style>
+        :root {
+            --amber: #F5A623;
+            --amber-light: #FFC857;
+            --amber-dark: #D4891C;
+            --amber-glow: rgba(245, 166, 35, 0.15);
+            --off-white: #E8E6E1;
+            --dim: #8A8A8A;
+        }
+
+        .reveal {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            color: var(--off-white);
+        }
+
+        .reveal h1, .reveal h2, .reveal h3 {
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: -0.02em;
+            color: var(--off-white);
+        }
+
+        .reveal h1 {
+            font-size: 2.8em;
+        }
+
+        .reveal h2 {
+            font-size: 2.0em;
+            margin-bottom: 0.6em;
+        }
+
+        .reveal h3 {
+            font-size: 1.4em;
+            color: var(--amber);
+        }
+
+        .reveal p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            max-width: 850px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .reveal .amber {
+            color: var(--amber);
+        }
+
+        .reveal .amber-light {
+            color: var(--amber-light);
+        }
+
+        .reveal .dim {
+            color: var(--dim);
+            font-size: 0.85em;
+        }
+
+        .reveal .big-number {
+            font-size: 4.5em;
+            font-weight: 800;
+            color: var(--amber);
+            line-height: 1.1;
+            margin: 0.2em 0;
+        }
+
+        .reveal .big-quote {
+            font-size: 1.8em;
+            font-style: italic;
+            color: var(--amber-light);
+            line-height: 1.4;
+            max-width: 800px;
+            margin: 0 auto;
+            border-left: 4px solid var(--amber);
+            padding-left: 0.6em;
+            text-align: left;
+        }
+
+        .reveal .intent-box {
+            background: var(--amber-glow);
+            border: 1px solid var(--amber-dark);
+            border-radius: 12px;
+            padding: 0.8em 1.2em;
+            margin: 0.5em auto;
+            max-width: 750px;
+            font-size: 1.1em;
+            text-align: left;
+        }
+
+        .reveal .intent-box .intent-text {
+            color: var(--amber-light);
+            font-style: italic;
+        }
+
+        .reveal .versus-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 0.5em;
+            align-items: center;
+            max-width: 800px;
+            margin: 0.5em auto;
+            font-size: 0.95em;
+        }
+
+        .reveal .versus-grid .left {
+            text-align: right;
+            color: var(--dim);
+        }
+
+        .reveal .versus-grid .mid {
+            color: var(--amber);
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .reveal .versus-grid .right {
+            text-align: left;
+            color: var(--amber-light);
+        }
+
+        .reveal .use-case-card {
+            background: rgba(245, 166, 35, 0.08);
+            border: 1px solid rgba(245, 166, 35, 0.25);
+            border-radius: 10px;
+            padding: 0.6em 1em;
+            margin: 0.4em auto;
+            max-width: 700px;
+            text-align: left;
+        }
+
+        .reveal .use-case-card strong {
+            color: var(--amber);
+        }
+
+        .reveal .metric-row {
+            display: flex;
+            justify-content: center;
+            gap: 2em;
+            margin-top: 1em;
+        }
+
+        .reveal .metric {
+            text-align: center;
+        }
+
+        .reveal .metric .number {
+            font-size: 2.5em;
+            font-weight: 800;
+            color: var(--amber);
+            line-height: 1.1;
+        }
+
+        .reveal .metric .label {
+            font-size: 0.75em;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .reveal .timeline {
+            text-align: left;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .reveal .timeline-item {
+            margin: 0.5em 0;
+            padding-left: 1.2em;
+            border-left: 2px solid var(--amber-dark);
+        }
+
+        .reveal .timeline-item strong {
+            color: var(--amber);
+        }
+
+        .reveal ul {
+            list-style: none;
+            padding: 0;
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        .reveal ul li {
+            margin: 0.5em 0;
+            padding-left: 1.2em;
+            position: relative;
+            text-align: left;
+        }
+
+        .reveal ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.55em;
+            width: 6px;
+            height: 6px;
+            background: var(--amber);
+            border-radius: 50%;
+        }
+
+        .reveal .slide-number {
+            color: var(--amber-dark);
+            font-size: 12px;
+        }
+
+        .reveal .progress span {
+            background: var(--amber);
+        }
+
+        .reveal .controls button {
+            color: var(--amber);
+        }
+
+        .reveal section {
+            padding-top: 1em;
+        }
+
+        .reveal .small {
+            font-size: 0.7em;
+        }
+
+        .reveal .comp-table {
+            width: 90%;
+            margin: 0 auto;
+            font-size: 0.75em;
+            border-collapse: collapse;
+        }
+
+        .reveal .comp-table th {
+            color: var(--amber);
+            border-bottom: 2px solid var(--amber-dark);
+            padding: 0.4em 0.8em;
+            text-align: left;
+        }
+
+        .reveal .comp-table td {
+            padding: 0.35em 0.8em;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            text-align: left;
+        }
+
+        .reveal .comp-table .fail {
+            color: #E55;
+        }
+
+        .reveal .comp-table .pass {
+            color: var(--amber);
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- SLIDE 1: Title -->
+            <section>
+                <h1><span class="amber">Who Else?</span></h1>
+                <p>Real-Time Intent Matching</p>
+                <p class="dim" style="margin-top: 2em;">Find people who want what you want. Right now. Right here.</p>
+            </section>
+
+            <!-- SLIDE 2: The Scene -->
+            <section>
+                <h2>Imagine this.</h2>
+                <p>You're at a conference with <span class="amber">10,000 people</span>.</p>
+                <p>You want to talk about AI safety over lunch.</p>
+            </section>
+
+            <!-- SLIDE 3: The Math -->
+            <section>
+                <p class="big-number">400</p>
+                <p>people in that building share your exact interest.</p>
+                <p class="dim" style="margin-top: 1.5em;">You will meet zero of them.</p>
+            </section>
+
+            <!-- SLIDE 4: The Loneliness Paradox -->
+            <section>
+                <h2>The Loneliness Paradox</h2>
+                <p>We are more <span class="amber">connected</span> than at any point in human history.</p>
+                <p>We are more <span class="amber">alone</span> than at any point in human history.</p>
+            </section>
+
+            <!-- SLIDE 5: By the Numbers -->
+            <section>
+                <h3>This is not a feeling. It's an epidemic.</h3>
+                <div class="metric-row">
+                    <div class="metric">
+                        <div class="number">61%</div>
+                        <div class="label">of U.S. adults<br>report loneliness</div>
+                    </div>
+                    <div class="metric">
+                        <div class="number">1 in 2</div>
+                        <div class="label">Gen Z say they feel<br>lonely every day</div>
+                    </div>
+                </div>
+                <p class="dim" style="margin-top: 1.5em;">Source: U.S. Surgeon General's Advisory on Loneliness, 2023</p>
+            </section>
+
+            <!-- SLIDE 6: Current Tools Fail — Meetup -->
+            <section>
+                <h2>Meetup requires <span class="amber">planning</span>.</h2>
+                <p>Someone has to organize it. Days in advance. At a fixed time and place.</p>
+                <p class="dim">Spontaneity is impossible.</p>
+            </section>
+
+            <!-- SLIDE 7: Current Tools Fail — Dating Apps -->
+            <section>
+                <h2>Dating apps solved matching.</h2>
+                <p>But only for <span class="amber">one use case</span>.</p>
+                <p class="dim">The mechanics work. The scope is artificially narrow.</p>
+            </section>
+
+            <!-- SLIDE 8: Current Tools Fail — Slack/Discord -->
+            <section>
+                <h2>Slack and Discord are <span class="amber">async</span>.</h2>
+                <p>You have to already be in the right room. You have to already know the community exists.</p>
+                <p class="dim">They can't surface strangers with aligned intent.</p>
+            </section>
+
+            <!-- SLIDE 9: What's Missing -->
+            <section>
+                <h2>What's missing?</h2>
+                <div class="versus-grid">
+                    <div class="left">Planned</div><div class="mid">vs</div><div class="right">Spontaneous</div>
+                    <div class="left">Romantic</div><div class="mid">vs</div><div class="right">Everything</div>
+                    <div class="left">Async</div><div class="mid">vs</div><div class="right">Right now</div>
+                    <div class="left">Profile-based</div><div class="mid">vs</div><div class="right">Intent-based</div>
+                    <div class="left">Permanent</div><div class="mid">vs</div><div class="right">Ephemeral</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: The STS Insight -->
+            <section>
+                <h2>The <span class="amber">"Who Else?"</span> Insight</h2>
+                <p>From Science-Technology-Society Studies comes a structural observation:</p>
+            </section>
+
+            <!-- SLIDE 11: The STS Insight (continued) -->
+            <section>
+                <p class="big-quote">Every information system on the internet reduces to a single question: "Who else?"</p>
+            </section>
+
+            <!-- SLIDE 12: The STS Insight — Examples -->
+            <section>
+                <h3>Every platform answers it indirectly</h3>
+                <ul>
+                    <li><strong>Google:</strong> Who else wrote about this? <span class="dim">(via documents)</span></li>
+                    <li><strong>Twitter:</strong> Who else is thinking about this? <span class="dim">(via posts)</span></li>
+                    <li><strong>Stack Overflow:</strong> Who else solved this? <span class="dim">(via Q&A)</span></li>
+                    <li><strong>Reddit:</strong> Who else cares about this? <span class="dim">(via subreddits)</span></li>
+                </ul>
+                <p style="margin-top: 1em;">They match you with <span class="amber">content</span> as a proxy for people.</p>
+            </section>
+
+            <!-- SLIDE 13: Remove the Mediation -->
+            <section>
+                <h2>We remove the proxy.</h2>
+                <p>No content layer. No profile performance.</p>
+                <p>Just: <span class="amber">here's what I want. Who else wants it?</span></p>
+            </section>
+
+            <!-- SLIDE 14: Product — How It Works -->
+            <section>
+                <h2>How it works</h2>
+                <p class="dim">Three steps. Ten seconds.</p>
+            </section>
+
+            <!-- SLIDE 15: Step 1 -->
+            <section>
+                <h3>Step 1: State your intent</h3>
+                <div class="intent-box">
+                    <span class="intent-text">"Who else wants to get lunch and talk about climate tech?"</span>
+                </div>
+                <div class="intent-box">
+                    <span class="intent-text">"Who else is stuck on this Kubernetes problem tonight?"</span>
+                </div>
+                <div class="intent-box">
+                    <span class="intent-text">"Who else just arrived in Barcelona and wants to explore?"</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 16: Step 2 -->
+            <section>
+                <h3>Step 2: Get matched instantly</h3>
+                <p>Our engine parses your intent -- activity, topic, timing, vibe -- and matches you with compatible people nearby.</p>
+                <p class="dim" style="margin-top: 1em;">Under 60 seconds. Semantic matching, not keywords.</p>
+            </section>
+
+            <!-- SLIDE 17: Step 3 -->
+            <section>
+                <h3>Step 3: Meet up. Then it disappears.</h3>
+                <p>An ephemeral group chat connects you. You meet. When it's over, the thread dissolves.</p>
+                <p class="dim" style="margin-top: 1em;">No dead groups. No notification debt. No lingering obligations.</p>
+            </section>
+
+            <!-- SLIDE 18: Use Case — Conferences -->
+            <section>
+                <h3>Conferences</h3>
+                <div class="use-case-card">
+                    <strong>The problem:</strong> 5,000 attendees. Everyone wants to "network." Nobody knows how.
+                </div>
+                <div class="use-case-card">
+                    <strong>Who Else?:</strong> Type what you actually want. Get matched with the 6 people who want the same thing. Have the best lunch of the conference.
+                </div>
+            </section>
+
+            <!-- SLIDE 19: Use Case — Campuses -->
+            <section>
+                <h3>Campuses</h3>
+                <div class="use-case-card">
+                    <strong>The problem:</strong> 30,000 students. A loneliness crisis. Orientation week energy gone by October.
+                </div>
+                <div class="use-case-card">
+                    <strong>Who Else?:</strong> "Who else wants to study for the econ midterm at the library tonight?" Instant study group. Every night.
+                </div>
+            </section>
+
+            <!-- SLIDE 20: Use Case — Cities, Coworking, Travel -->
+            <section>
+                <h3>And then everywhere</h3>
+                <ul>
+                    <li><strong>Cities:</strong> "Who else wants to play pickup basketball in the park?"</li>
+                    <li><strong>Coworking:</strong> "Who else is building in healthcare and wants to jam?"</li>
+                    <li><strong>Travel:</strong> "Who else is solo in Tokyo this week?"</li>
+                </ul>
+            </section>
+
+            <!-- SLIDE 21: Business Model -->
+            <section>
+                <h2>Business Model</h2>
+                <ul>
+                    <li><strong>Consumer freemium:</strong> Free tier with 5 intents/day. Premium at $9.99/mo for unlimited.</li>
+                    <li><strong>B2B Events:</strong> $2-5 per attendee. Sold to conference organizers.</li>
+                    <li><strong>B2B Campus:</strong> $1-3 per student/semester. Sold to universities.</li>
+                </ul>
+            </section>
+
+            <!-- SLIDE 22: Why Now — NLP -->
+            <section>
+                <h2>Why now?</h2>
+                <h3>LLMs understand intent</h3>
+                <p>"Want to grab ramen and debate whether LLMs actually reason" matches with "looking for casual conversation about alignment research."</p>
+                <p class="dim" style="margin-top: 0.8em;">Zero keyword overlap. Perfect semantic match. This was impossible two years ago.</p>
+            </section>
+
+            <!-- SLIDE 23: Why Now — Location -->
+            <section>
+                <h3>Location tech is mature</h3>
+                <p>UWB, BLE beacons, geofencing. We can match by building, floor, even conference hall.</p>
+                <p class="dim" style="margin-top: 0.8em;">Apple and Google invested billions in this infrastructure. We ride on top.</p>
+            </section>
+
+            <!-- SLIDE 24: Competitive Landscape -->
+            <section>
+                <h3>Competitive landscape</h3>
+                <table class="comp-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Real-time</th>
+                            <th>Intent-based</th>
+                            <th>Ephemeral</th>
+                            <th>Non-romantic</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Meetup</td>
+                            <td class="fail">No</td>
+                            <td class="fail">No</td>
+                            <td class="fail">No</td>
+                            <td class="pass">Yes</td>
+                        </tr>
+                        <tr>
+                            <td>Bumble BFF</td>
+                            <td class="fail">No</td>
+                            <td class="fail">No</td>
+                            <td class="fail">No</td>
+                            <td class="pass">Yes</td>
+                        </tr>
+                        <tr>
+                            <td>Lunchclub</td>
+                            <td class="fail">No</td>
+                            <td class="fail">Partial</td>
+                            <td class="fail">No</td>
+                            <td class="pass">Yes</td>
+                        </tr>
+                        <tr>
+                            <td>Conference apps</td>
+                            <td class="fail">No</td>
+                            <td class="fail">No</td>
+                            <td class="fail">No</td>
+                            <td class="pass">Yes</td>
+                        </tr>
+                        <tr>
+                            <td><strong class="amber">Who Else?</strong></td>
+                            <td class="pass">Yes</td>
+                            <td class="pass">Yes</td>
+                            <td class="pass">Yes</td>
+                            <td class="pass">Yes</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- SLIDE 25: Traction Plan -->
+            <section>
+                <h2>Traction Plan</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong>Months 1-6:</strong> 15 tech conferences. 30% attendee adoption. $150K revenue.
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Months 4-12:</strong> 5 university campuses. 15% student body adoption.
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Months 9-18:</strong> Consumer launch in 3 cities. 50K MAU per city.
+                    </div>
+                </div>
+                <p class="dim" style="margin-top: 1.2em;">Events solve the cold start problem. Density is guaranteed from day one.</p>
+            </section>
+
+            <!-- SLIDE 26: Market Size -->
+            <section>
+                <h2>Market</h2>
+                <div class="metric-row">
+                    <div class="metric">
+                        <div class="number">$47B</div>
+                        <div class="label">TAM</div>
+                    </div>
+                    <div class="metric">
+                        <div class="number">$8.2B</div>
+                        <div class="label">SAM</div>
+                    </div>
+                    <div class="metric">
+                        <div class="number">$120M</div>
+                        <div class="label">SOM (Year 3)</div>
+                    </div>
+                </div>
+                <p class="dim" style="margin-top: 1.5em;">Social discovery + event networking + real-time coordination</p>
+            </section>
+
+            <!-- SLIDE 27: The Ask -->
+            <section>
+                <h2>The Ask</h2>
+                <p class="big-number" style="font-size: 3.5em;">$2M Seed</p>
+                <ul>
+                    <li>60% Engineering -- matching engine, real-time infra, mobile</li>
+                    <li>20% Go-to-market -- conferences, campuses</li>
+                    <li>20% Ops + reserve</li>
+                </ul>
+            </section>
+
+            <!-- SLIDE 28: Vision -->
+            <section>
+                <h2>The Five-Year Vision</h2>
+                <p>Physical space becomes as <span class="amber">coordinable</span> as digital space.</p>
+                <p style="margin-top: 1em;">When you want to do anything, with anyone, anywhere -- your first instinct is to ask <span class="amber">Who Else?</span></p>
+            </section>
+
+            <!-- SLIDE 29: The Endgame -->
+            <section>
+                <p style="font-size: 1.3em;">The loneliness epidemic isn't solved by more content, more feeds, more notifications.</p>
+                <p style="font-size: 1.3em; margin-top: 1em;">It's solved by one simple question, answered instantly.</p>
+            </section>
+
+            <!-- SLIDE 30: Close -->
+            <section>
+                <h1><span class="amber">Who Else?</span></h1>
+                <p class="dim" style="margin-top: 3em;">The answer to loneliness was always a question.</p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            slideNumber: true,
+            transition: 'fade',
+            transitionSpeed: 'slow',
+            backgroundTransition: 'fade',
+            center: true,
+            width: 1280,
+            height: 720,
+            margin: 0.1
+        });
+    </script>
+</body>
+</html>

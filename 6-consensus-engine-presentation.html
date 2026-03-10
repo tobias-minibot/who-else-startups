@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who Else? — The Consensus Engine</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+    <style>
+        :root {
+            --amber: #D4930D;
+            --amber-light: #F5B731;
+            --amber-glow: #D4930D44;
+            --bg-dark: #0A0A0A;
+            --text-muted: #8A8A8A;
+        }
+
+        .reveal {
+            background: var(--bg-dark);
+        }
+
+        .reveal h1, .reveal h2, .reveal h3 {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: -0.02em;
+        }
+
+        .reveal h1 {
+            font-size: 2.6em;
+            color: var(--amber-light);
+            text-shadow: 0 0 40px var(--amber-glow);
+        }
+
+        .reveal h2 {
+            font-size: 1.8em;
+            color: var(--amber-light);
+            margin-bottom: 0.6em;
+        }
+
+        .reveal h3 {
+            font-size: 1.3em;
+            color: var(--amber);
+        }
+
+        .reveal p, .reveal li {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: 300;
+            font-size: 0.85em;
+            line-height: 1.6;
+            color: #E0E0E0;
+        }
+
+        .reveal .slides section {
+            padding: 40px;
+        }
+
+        .reveal .accent {
+            color: var(--amber-light);
+            font-weight: 600;
+        }
+
+        .reveal .big-number {
+            font-size: 4em;
+            font-weight: 800;
+            color: var(--amber-light);
+            text-shadow: 0 0 60px var(--amber-glow);
+            line-height: 1.1;
+            margin: 0.2em 0;
+        }
+
+        .reveal .big-text {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: var(--amber-light);
+            text-shadow: 0 0 30px var(--amber-glow);
+            line-height: 1.3;
+        }
+
+        .reveal .subtitle {
+            font-size: 1.1em;
+            color: var(--text-muted);
+            font-weight: 300;
+            margin-top: 0.5em;
+        }
+
+        .reveal .muted {
+            color: var(--text-muted);
+        }
+
+        .reveal .divider {
+            width: 80px;
+            height: 3px;
+            background: var(--amber);
+            margin: 30px auto;
+            border-radius: 2px;
+        }
+
+        .reveal ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .reveal ul li {
+            padding: 0.35em 0;
+            padding-left: 1.2em;
+            position: relative;
+        }
+
+        .reveal ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.75em;
+            width: 6px;
+            height: 6px;
+            background: var(--amber);
+            border-radius: 50%;
+        }
+
+        .reveal .opinion-map {
+            width: 500px;
+            height: 350px;
+            margin: 30px auto;
+            position: relative;
+            border: 1px solid #333;
+            border-radius: 12px;
+            background: #111;
+            overflow: hidden;
+        }
+
+        .reveal .opinion-map .cluster {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+
+        .reveal .opinion-map .cluster-a {
+            width: 140px; height: 140px;
+            background: radial-gradient(circle, var(--amber) 0%, transparent 70%);
+            top: 40px; left: 50px;
+        }
+
+        .reveal .opinion-map .cluster-b {
+            width: 120px; height: 120px;
+            background: radial-gradient(circle, #3B82F6 0%, transparent 70%);
+            top: 160px; left: 280px;
+        }
+
+        .reveal .opinion-map .cluster-c {
+            width: 100px; height: 100px;
+            background: radial-gradient(circle, #10B981 0%, transparent 70%);
+            bottom: 30px; left: 120px;
+        }
+
+        .reveal .opinion-map .dot {
+            position: absolute;
+            width: 5px; height: 5px;
+            background: #FFF;
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+
+        .reveal .opinion-map .label {
+            position: absolute;
+            font-size: 0.55em;
+            color: #CCC;
+            font-weight: 600;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .comparison-grid .col {
+            padding: 25px;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .comparison-grid .col-old {
+            background: #1A0A0A;
+            border: 1px solid #442222;
+        }
+
+        .comparison-grid .col-new {
+            background: #1A1505;
+            border: 1px solid var(--amber);
+        }
+
+        .reveal .pricing-table {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .reveal .pricing-card {
+            background: #151515;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .reveal .pricing-card.featured {
+            border-color: var(--amber);
+            box-shadow: 0 0 30px var(--amber-glow);
+        }
+
+        .reveal .pricing-card h3 {
+            margin-bottom: 0.3em;
+        }
+
+        .reveal .pricing-card .price {
+            font-size: 1.6em;
+            font-weight: 800;
+            color: var(--amber-light);
+            margin: 0.3em 0;
+        }
+
+        .reveal .pricing-card p {
+            font-size: 0.65em;
+            color: var(--text-muted);
+        }
+
+        .reveal .timeline {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            position: relative;
+        }
+
+        .reveal .timeline::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: var(--amber);
+            opacity: 0.4;
+        }
+
+        .reveal .timeline .phase {
+            text-align: center;
+            flex: 1;
+            position: relative;
+        }
+
+        .reveal .timeline .phase .dot-marker {
+            width: 12px; height: 12px;
+            background: var(--amber);
+            border-radius: 50%;
+            margin: 10px auto;
+        }
+
+        .reveal .timeline .phase p {
+            font-size: 0.6em;
+        }
+
+        .reveal .timeline .phase h3 {
+            font-size: 0.75em;
+        }
+
+        .reveal .competitor-row {
+            display: grid;
+            grid-template-columns: 1.2fr 2fr;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #222;
+            align-items: center;
+            text-align: left;
+        }
+
+        .reveal .competitor-row .name {
+            color: var(--amber-light);
+            font-weight: 600;
+            font-size: 0.8em;
+        }
+
+        .reveal .competitor-row .gap {
+            color: #CCC;
+            font-size: 0.7em;
+        }
+
+        .quote-block {
+            border-left: 3px solid var(--amber);
+            padding-left: 25px;
+            margin: 30px auto;
+            max-width: 700px;
+            text-align: left;
+        }
+
+        .quote-block p {
+            font-size: 1.1em !important;
+            font-style: italic;
+            color: #CCC;
+        }
+
+        .use-case-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .use-case-card {
+            background: #151515;
+            border: 1px solid #282828;
+            border-radius: 10px;
+            padding: 22px;
+            text-align: left;
+        }
+
+        .use-case-card h3 {
+            font-size: 0.85em;
+            margin-bottom: 0.3em;
+        }
+
+        .use-case-card p {
+            font-size: 0.6em;
+            color: var(--text-muted);
+        }
+
+        .final-slide h1 {
+            font-size: 3.5em;
+            text-shadow: 0 0 80px var(--amber-glow), 0 0 120px var(--amber-glow);
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- SLIDE 1: Title -->
+            <section>
+                <h1>Who Else?</h1>
+                <div class="divider"></div>
+                <p class="subtitle">The Consensus Engine</p>
+                <br>
+                <p class="muted" style="font-size: 0.7em;">Replace polling with opinion mapping.</p>
+            </section>
+
+            <!-- SLIDE 2: The Scenario -->
+            <section>
+                <h2>Imagine this</h2>
+                <br>
+                <p style="font-size: 1em; max-width: 650px; margin: 0 auto;">
+                    A city government wants to know what citizens think about a new housing policy.
+                </p>
+                <br>
+                <p style="font-size: 1em;">They run a poll.</p>
+            </section>
+
+            <!-- SLIDE 3: The Result -->
+            <section>
+                <p class="big-number">52%</p>
+                <p class="subtitle">say "yes"</p>
+                <br><br>
+                <p class="muted" style="font-size: 0.9em;">Now what?</p>
+            </section>
+
+            <!-- SLIDE 4: Useless -->
+            <section>
+                <h2>That number is useless.</h2>
+                <br>
+                <p style="max-width: 600px; margin: 0 auto;">
+                    It does not tell you <span class="accent">why</span> people agree.
+                    It does not show that opponents split into three completely different camps.
+                    It hides the coalition that would support a modified version.
+                </p>
+            </section>
+
+            <!-- SLIDE 5: The Core Problem -->
+            <section>
+                <h2>Polls are broken</h2>
+                <div class="divider"></div>
+                <ul>
+                    <li>They force complex beliefs into binary choices</li>
+                    <li>They destroy the <span class="accent">structure</span> of opinion</li>
+                    <li>They tell you percentages, never <span class="accent">patterns</span></li>
+                    <li>They cannot discover beliefs nobody thought to ask about</li>
+                </ul>
+            </section>
+
+            <!-- SLIDE 6: What's Lost -->
+            <section>
+                <div class="comparison-grid">
+                    <div class="col col-old">
+                        <h3 style="color: #AA4444;">What polls show</h3>
+                        <br>
+                        <p style="font-size: 0.75em;">"52% support"</p>
+                        <p style="font-size: 0.75em;">"34% oppose"</p>
+                        <p style="font-size: 0.75em;">"14% undecided"</p>
+                        <br>
+                        <p class="muted" style="font-size: 0.65em;">Flat. Dead. Actionless.</p>
+                    </div>
+                    <div class="col col-new">
+                        <h3 style="color: var(--amber-light);">What you need</h3>
+                        <br>
+                        <p style="font-size: 0.75em;">Who agrees with whom</p>
+                        <p style="font-size: 0.75em;">Why clusters form</p>
+                        <p style="font-size: 0.75em;">Where bridges exist</p>
+                        <br>
+                        <p class="muted" style="font-size: 0.65em;">Structured. Navigable. Actionable.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: The Fundamental Insight -->
+            <section>
+                <p class="big-text">"Who else<br>thinks this?"</p>
+                <div class="divider"></div>
+                <p class="subtitle" style="max-width: 550px; margin: 0 auto;">
+                    This is the fundamental operation of all knowledge systems.
+                    Wikipedia, science, markets, democracy &mdash; all of them run on consensus.
+                </p>
+            </section>
+
+            <!-- SLIDE 8: The Insight Explained -->
+            <section>
+                <h2>Consensus is the primitive</h2>
+                <br>
+                <p style="max-width: 600px; margin: 0 auto;">
+                    Every system that aggregates human knowledge performs the same operation:
+                    finding <span class="accent">alignment among people</span>.
+                </p>
+                <br>
+                <p style="max-width: 600px; margin: 0 auto;">
+                    Search engines rank by link consensus.
+                    Markets price by buyer-seller consensus.
+                    Science advances by peer consensus.
+                </p>
+                <br>
+                <p class="accent" style="font-size: 1em;">
+                    We make this operation explicit and visual.
+                </p>
+            </section>
+
+            <!-- SLIDE 9: Introducing the Product -->
+            <section>
+                <h1>Who Else?</h1>
+                <div class="divider"></div>
+                <p style="font-size: 1em;">
+                    Opinion mapping, not polling.
+                </p>
+                <p class="muted" style="margin-top: 0.5em;">
+                    See the landscape. Find your cluster. Discover consensus.
+                </p>
+            </section>
+
+            <!-- SLIDE 10: How It Works - Step 1 -->
+            <section>
+                <h3 style="color: var(--text-muted);">Step 1</h3>
+                <h2>Submit your view</h2>
+                <br>
+                <p style="max-width: 550px; margin: 0 auto;">
+                    No checkboxes. No scales. Write what you actually think, in your own words.
+                </p>
+                <br>
+                <div style="background: #151515; border: 1px solid #333; border-radius: 10px; padding: 25px; max-width: 500px; margin: 0 auto; text-align: left;">
+                    <p class="muted" style="font-size: 0.65em; margin-bottom: 0.5em;">Your view on housing policy:</p>
+                    <p style="font-size: 0.75em; font-style: italic; color: #CCC;">
+                        "I support more housing but worry the current plan concentrates density in neighborhoods that already lack green space. Prioritize transit corridors instead."
+                    </p>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: How It Works - Step 2 -->
+            <section>
+                <h3 style="color: var(--text-muted);">Step 2</h3>
+                <h2>AI maps the meaning</h2>
+                <br>
+                <p style="max-width: 550px; margin: 0 auto;">
+                    Language models extract the values, reasoning, and priorities in each response. Not keyword matching &mdash; <span class="accent">semantic understanding</span>.
+                </p>
+                <br>
+                <p class="muted">
+                    Every position gets placed in opinion space.
+                </p>
+            </section>
+
+            <!-- SLIDE 12: How It Works - Step 3 (Visual Map) -->
+            <section>
+                <h3 style="color: var(--text-muted);">Step 3</h3>
+                <h2>See the landscape</h2>
+                <div class="opinion-map">
+                    <div class="cluster cluster-a"></div>
+                    <div class="cluster cluster-b"></div>
+                    <div class="cluster cluster-c"></div>
+                    <!-- Dots for Cluster A area -->
+                    <div class="dot" style="top: 65px; left: 85px;"></div>
+                    <div class="dot" style="top: 90px; left: 110px;"></div>
+                    <div class="dot" style="top: 80px; left: 130px;"></div>
+                    <div class="dot" style="top: 110px; left: 95px;"></div>
+                    <div class="dot" style="top: 100px; left: 70px;"></div>
+                    <div class="dot" style="top: 75px; left: 60px;"></div>
+                    <div class="dot" style="top: 120px; left: 120px;"></div>
+                    <!-- Dots for Cluster B area -->
+                    <div class="dot" style="top: 190px; left: 310px;"></div>
+                    <div class="dot" style="top: 210px; left: 330px;"></div>
+                    <div class="dot" style="top: 200px; left: 350px;"></div>
+                    <div class="dot" style="top: 230px; left: 320px;"></div>
+                    <div class="dot" style="top: 220px; left: 295px;"></div>
+                    <!-- Dots for Cluster C area -->
+                    <div class="dot" style="top: 260px; left: 145px;"></div>
+                    <div class="dot" style="top: 280px; left: 170px;"></div>
+                    <div class="dot" style="top: 270px; left: 155px;"></div>
+                    <div class="dot" style="top: 290px; left: 185px;"></div>
+                    <!-- Bridge dots -->
+                    <div class="dot" style="top: 170px; left: 200px; opacity: 0.3;"></div>
+                    <div class="dot" style="top: 190px; left: 220px; opacity: 0.3;"></div>
+                    <!-- Labels -->
+                    <div class="label" style="top: 35px; left: 55px;">Pro-density,<br>transit-focused</div>
+                    <div class="label" style="top: 148px; left: 290px;">Market-driven<br>approach</div>
+                    <div class="label" style="bottom: 15px; left: 100px;">Green space<br>preservation</div>
+                </div>
+                <p class="muted" style="font-size: 0.6em;">Each dot is a person. Clusters are communities of belief.</p>
+            </section>
+
+            <!-- SLIDE 13: Find Your Cluster -->
+            <section>
+                <h3 style="color: var(--text-muted);">Step 4</h3>
+                <h2>Find your cluster</h2>
+                <br>
+                <ul>
+                    <li>See <span class="accent">who else</span> holds views like yours</li>
+                    <li>Understand what you specifically agree on</li>
+                    <li>Discover where you diverge</li>
+                    <li>Identify <span class="accent">bridge positions</span> that connect distant groups</li>
+                </ul>
+            </section>
+
+            <!-- SLIDE 14: The Output -->
+            <section>
+                <h2>The output is a map,<br>not a number.</h2>
+                <div class="divider"></div>
+                <p style="max-width: 550px; margin: 0 auto;">
+                    A living, navigable map of how a population actually thinks.
+                    Areas of consensus. Lines of disagreement. Bridges waiting to be built.
+                </p>
+            </section>
+
+            <!-- SLIDE 15: Use Case - Policy -->
+            <section>
+                <div class="use-case-grid">
+                    <div class="use-case-card">
+                        <h3>Policy &amp; Government</h3>
+                        <p>Map citizen opinion on legislation. Find consensus positions that satisfy the most clusters. Identify the 20% of concerns blocking the other 80%.</p>
+                    </div>
+                    <div class="use-case-card">
+                        <h3>Product Research</h3>
+                        <p>Understand user needs as a landscape, not a feature ranking. Discover user segments you did not know existed. Prioritize by coalition size.</p>
+                    </div>
+                    <div class="use-case-card">
+                        <h3>Media &amp; Journalism</h3>
+                        <p>Replace horse-race polling with opinion maps. Show readers the real structure of public debate. Generate richer, more honest reporting.</p>
+                    </div>
+                    <div class="use-case-card">
+                        <h3>Internal Decisions</h3>
+                        <p>Company strategy, culture surveys, M&amp;A due diligence. Map what your organization actually thinks instead of running another employee NPS.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 16: Use Case Deep Dive - Policy -->
+            <section>
+                <h2>Policy: the obvious win</h2>
+                <br>
+                <p style="max-width: 600px; margin: 0 auto;">
+                    A city runs a <span class="accent">Who Else?</span> map on its transportation plan.
+                </p>
+                <br>
+                <p style="max-width: 600px; margin: 0 auto;">
+                    Instead of "58% support," they see three support clusters with different priorities,
+                    two opposition clusters with fixable concerns, and a bridge position that
+                    would convert 70% of opponents into supporters.
+                </p>
+                <br>
+                <p class="accent">That is actionable intelligence. A poll could never produce it.</p>
+            </section>
+
+            <!-- SLIDE 17: Use Case Deep Dive - Product -->
+            <section>
+                <h2>Product research: find the hidden segment</h2>
+                <br>
+                <p style="max-width: 600px; margin: 0 auto;">
+                    A SaaS company maps user feedback on their roadmap.
+                    They discover a cluster of power users whose needs
+                    <span class="accent">no one on the product team had articulated</span>,
+                    but which represents their highest-LTV segment.
+                </p>
+                <br>
+                <p class="muted">
+                    Surveys test hypotheses you already have.<br>
+                    Opinion maps surface the ones you are missing.
+                </p>
+            </section>
+
+            <!-- SLIDE 18: Why Now -->
+            <section>
+                <h2>Why now</h2>
+                <div class="divider"></div>
+                <ul>
+                    <li><span class="accent">LLMs can parse nuance</span> &mdash; free-text opinion analysis at scale is finally possible</li>
+                    <li><span class="accent">Trust in polling has collapsed</span> &mdash; institutions are actively seeking alternatives</li>
+                    <li><span class="accent">Polis proved the concept</span> &mdash; but nobody built the business</li>
+                    <li><span class="accent">The "vibes" era demands structure</span> &mdash; qualitative understanding needs rigorous tooling</li>
+                </ul>
+            </section>
+
+            <!-- SLIDE 19: Polis Precedent -->
+            <section>
+                <h2>Polis: the proof</h2>
+                <br>
+                <p style="max-width: 600px; margin: 0 auto;">
+                    Polis powered Taiwan's <span class="accent">vTaiwan</span> process.
+                    It mapped citizen opinion on Uber regulation, alcohol sales, and digital policy.
+                    It found consensus where polls showed only division.
+                </p>
+                <br>
+                <p style="max-width: 600px; margin: 0 auto;">
+                    It worked. But it stayed an open-source research tool.
+                    No enterprise features. No SaaS model. No go-to-market.
+                </p>
+                <br>
+                <p class="accent" style="font-size: 1em;">
+                    The technology was validated. The business was never built.
+                </p>
+            </section>
+
+            <!-- SLIDE 20: Business Model -->
+            <section>
+                <h2>Business model</h2>
+                <div class="pricing-table">
+                    <div class="pricing-card">
+                        <h3>Free</h3>
+                        <div class="price">$0</div>
+                        <p>100 participants<br>Public topics<br>Basic visualization</p>
+                    </div>
+                    <div class="pricing-card featured">
+                        <h3>Enterprise</h3>
+                        <div class="price">$2.5-15K</div>
+                        <p>Unlimited participants<br>Advanced analytics<br>Cluster demographics<br>Temporal tracking</p>
+                    </div>
+                    <div class="pricing-card">
+                        <h3>Pro</h3>
+                        <div class="price">$299</div>
+                        <p>1,000 participants<br>Custom topics<br>Data export &amp; API</p>
+                    </div>
+                </div>
+                <p class="muted" style="font-size: 0.6em; margin-top: 20px;">B2B SaaS. 80%+ gross margins. Target LTV:CAC of 5:1.</p>
+            </section>
+
+            <!-- SLIDE 21: Market -->
+            <section>
+                <h2>Market</h2>
+                <br>
+                <p class="big-number" style="font-size: 2.8em;">$80B+</p>
+                <p class="subtitle">Global market research industry</p>
+                <br>
+                <ul>
+                    <li>Survey &amp; feedback software: <span class="accent">$5B</span></li>
+                    <li>Enterprise feedback management: <span class="accent">$12B</span></li>
+                    <li>Political polling: <span class="accent">$1.5B</span></li>
+                </ul>
+                <p class="muted" style="font-size: 0.65em; margin-top: 15px;">Beachhead: $500M in enterprise opinion research</p>
+            </section>
+
+            <!-- SLIDE 22: Go-to-Market -->
+            <section>
+                <h2>Go-to-market</h2>
+                <div class="timeline">
+                    <div class="phase">
+                        <div class="dot-marker"></div>
+                        <h3>Months 1-3</h3>
+                        <p>Anchor partnership with a media org or policy institute. One flagship public map.</p>
+                    </div>
+                    <div class="phase">
+                        <div class="dot-marker"></div>
+                        <h3>Months 4-6</h3>
+                        <p>5-10 enterprise pilots from inbound. Product teams replacing SurveyMonkey.</p>
+                    </div>
+                    <div class="phase">
+                        <div class="dot-marker"></div>
+                        <h3>Months 7-12</h3>
+                        <p>Self-serve launch. Freemium tier. Target $500K ARR.</p>
+                    </div>
+                    <div class="phase">
+                        <div class="dot-marker"></div>
+                        <h3>Year 2</h3>
+                        <p>Platform &amp; API. Government contracts. $3M+ ARR.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 23: Competitive Landscape -->
+            <section>
+                <h2>Competitive landscape</h2>
+                <div style="max-width: 600px; margin: 20px auto;">
+                    <div class="competitor-row">
+                        <div class="name">SurveyMonkey / Typeform</div>
+                        <div class="gap">Binary responses. No opinion structure. Percentages, not maps.</div>
+                    </div>
+                    <div class="competitor-row">
+                        <div class="name">Qualtrics</div>
+                        <div class="gap">Powerful surveys, still hypothesis-bound. Cannot discover unknown structure.</div>
+                    </div>
+                    <div class="competitor-row">
+                        <div class="name">Polis</div>
+                        <div class="gap">Proved the concept. No enterprise product. No LLM layer. No GTM.</div>
+                    </div>
+                    <div class="competitor-row">
+                        <div class="name">Remesh</div>
+                        <div class="gap">Live-session only. We are async, persistent, self-serve, and scalable.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 24: Why This Team -->
+            <section>
+                <h2>Why this team</h2>
+                <div class="divider"></div>
+                <p style="max-width: 600px; margin: 0 auto; font-size: 0.95em;">
+                    The founder studied <span class="accent">Science-Technology-Society (STS)</span> &mdash;
+                    the academic discipline that studies exactly how humans form consensus
+                    about knowledge, technology, and policy.
+                </p>
+                <br>
+                <ul>
+                    <li>Deep expertise in consensus formation mechanisms</li>
+                    <li>Epistemological understanding of why polls fail</li>
+                    <li>Network across policy, academia, and tech governance</li>
+                    <li>The "who else?" insight comes from STS research</li>
+                </ul>
+            </section>
+
+            <!-- SLIDE 25: The STS Insight -->
+            <section>
+                <div class="quote-block">
+                    <p>
+                        "All internet and knowledge systems reduce to the same operation:
+                        finding who else sees the world the way you do."
+                    </p>
+                </div>
+                <br>
+                <p class="muted" style="font-size: 0.8em;">
+                    Wikipedia. Google. Markets. Peer review. Democracy.<br>
+                    All consensus engines. We just make it explicit.
+                </p>
+            </section>
+
+            <!-- SLIDE 26: Moat -->
+            <section>
+                <h2>Our moat</h2>
+                <div class="divider"></div>
+                <ul>
+                    <li><span class="accent">Proprietary clustering models</span> trained on real consensus data</li>
+                    <li><span class="accent">Network effects</span> &mdash; each participant makes the map more valuable</li>
+                    <li><span class="accent">Theoretical foundation</span> that competitors cannot easily replicate</li>
+                    <li><span class="accent">First mover</span> in commercial opinion mapping</li>
+                </ul>
+            </section>
+
+            <!-- SLIDE 27: Vision -->
+            <section>
+                <h2>The vision</h2>
+                <br>
+                <p style="max-width: 600px; margin: 0 auto; font-size: 0.95em;">
+                    Polling was invented in the 1930s.
+                    For 90 years it was the best we had.
+                </p>
+                <br>
+                <p style="max-width: 600px; margin: 0 auto; font-size: 0.95em;">
+                    In five years, every major decision &mdash; product, policy, strategy &mdash;
+                    will start not with a survey but with a <span class="accent">map</span>.
+                </p>
+                <br>
+                <p style="font-size: 1em;">
+                    "Show me the opinion landscape."
+                </p>
+            </section>
+
+            <!-- SLIDE 28: Replace Polling -->
+            <section>
+                <p class="big-text">Replace polling<br>with opinion mapping.</p>
+                <div class="divider"></div>
+                <p class="muted">
+                    Make the "who else?" operation the starting point<br>
+                    for every decision that involves understanding people.
+                </p>
+            </section>
+
+            <!-- SLIDE 29: The Ask -->
+            <section>
+                <h2>The ask</h2>
+                <div class="divider"></div>
+                <p style="font-size: 1em;">
+                    <span class="accent">$2M seed</span> to build the platform,
+                    secure our anchor partnership,
+                    and ship the first commercial opinion maps.
+                </p>
+                <br>
+                <ul>
+                    <li>40% &mdash; Engineering (LLM pipeline, visualization, infrastructure)</li>
+                    <li>30% &mdash; Go-to-market (anchor partnership, first enterprise pilots)</li>
+                    <li>20% &mdash; Research (clustering model development)</li>
+                    <li>10% &mdash; Operations</li>
+                </ul>
+            </section>
+
+            <!-- SLIDE 30: Close -->
+            <section class="final-slide">
+                <h1>Who Else?</h1>
+                <div class="divider"></div>
+                <p class="subtitle" style="font-size: 1.2em; color: var(--amber);">The Consensus Engine</p>
+                <br><br>
+                <p class="muted" style="font-size: 0.75em;">
+                    Stop counting opinions. Start mapping them.
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            transition: 'fade',
+            transitionSpeed: 'slow',
+            backgroundTransition: 'fade',
+            center: true,
+            controls: true,
+            controlsLayout: 'edges',
+            progress: true,
+            slideNumber: true,
+            width: 1100,
+            height: 700
+        });
+    </script>
+</body>
+</html>

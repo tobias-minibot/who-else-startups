@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Else? — A Shared Discovery Layer for AI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
+
+  :root {
+    --amber: #e7ad52;
+    --amber-dim: rgba(231, 173, 82, 0.4);
+    --amber-glow: rgba(231, 173, 82, 0.15);
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(255, 255, 255, 0.03);
+    --text-primary: #e8e4dc;
+    --text-secondary: rgba(232, 228, 220, 0.55);
+    --text-dim: rgba(232, 228, 220, 0.3);
+  }
+
+  .reveal-viewport {
+    background: var(--bg-deep);
+  }
+
+  .reveal {
+    font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    font-size: 28px;
+    color: var(--text-primary);
+  }
+
+  .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-transform: none;
+  }
+
+  .reveal h1 {
+    font-size: 2.8em;
+    line-height: 1.05;
+    margin-bottom: 0.3em;
+  }
+
+  .reveal h2 {
+    font-size: 2.0em;
+    line-height: 1.1;
+    margin-bottom: 0.4em;
+  }
+
+  .reveal h3 {
+    font-size: 1.4em;
+    line-height: 1.2;
+    margin-bottom: 0.5em;
+  }
+
+  .reveal p {
+    line-height: 1.6;
+    margin-bottom: 0.8em;
+  }
+
+  .reveal .amber {
+    color: var(--amber);
+  }
+
+  .reveal .dim {
+    color: var(--text-secondary);
+  }
+
+  .reveal .very-dim {
+    color: var(--text-dim);
+  }
+
+  .reveal .big-quote {
+    font-size: 1.6em;
+    line-height: 1.3;
+    font-style: italic;
+    color: var(--amber);
+    max-width: 85%;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .reveal .big-statement {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 2.0em;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    max-width: 80%;
+    margin: 0 auto;
+  }
+
+  .reveal .section-label {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.6em;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1.5em;
+  }
+
+  .reveal .subtitle {
+    font-size: 1.1em;
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-top: 0.5em;
+  }
+
+  /* Language grid */
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 28px;
+    max-width: 90%;
+    margin: 1em auto;
+    text-align: left;
+  }
+
+  .lang-item {
+    padding: 10px 14px;
+    background: var(--bg-card);
+    border-left: 2px solid var(--amber-dim);
+    border-radius: 2px;
+  }
+
+  .lang-name {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.55em;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 2px;
+  }
+
+  .lang-text {
+    font-size: 0.95em;
+    color: var(--amber);
+    margin-bottom: 0;
+    line-height: 1.3;
+  }
+
+  .lang-structure {
+    font-size: 0.6em;
+    color: var(--text-dim);
+    font-family: Helvetica, Arial, sans-serif;
+  }
+
+  /* DNS diagram */
+  .dns-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    margin: 1.5em auto;
+    max-width: 90%;
+  }
+
+  .dns-box {
+    flex: 1;
+    padding: 30px 24px;
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  .dns-before {
+    background: rgba(255, 60, 60, 0.06);
+    border: 1px solid rgba(255, 60, 60, 0.2);
+  }
+
+  .dns-after {
+    background: var(--amber-glow);
+    border: 1px solid var(--amber-dim);
+  }
+
+  .dns-box h4 {
+    font-size: 0.7em;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.8em;
+  }
+
+  .dns-before h4 { color: rgba(255, 100, 100, 0.7); }
+  .dns-after h4 { color: var(--amber); }
+
+  .dns-box p {
+    font-size: 0.85em;
+    line-height: 1.5;
+    margin-bottom: 0.4em;
+  }
+
+  .dns-arrow {
+    font-size: 2em;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  /* Collapse visual */
+  .collapse-visual {
+    text-align: center;
+    margin: 1.5em auto;
+  }
+
+  .collapse-many {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .option-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--amber-dim);
+    border: 1px solid var(--amber);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.5em;
+    font-weight: 700;
+    color: var(--amber);
+  }
+
+  .collapse-arrow-down {
+    font-size: 1.8em;
+    color: rgba(255, 100, 100, 0.5);
+    margin: 8px 0;
+  }
+
+  .collapse-one {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 60, 60, 0.15);
+    border: 2px solid rgba(255, 100, 100, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.65em;
+    font-weight: 700;
+    color: rgba(255, 100, 100, 0.8);
+  }
+
+  .collapse-label {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.6em;
+    color: var(--text-dim);
+    margin-top: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Protocol visual */
+  .proto-block {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 18px 22px;
+    margin: 0.6em auto;
+    max-width: 80%;
+    text-align: left;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.7em;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .proto-block .key {
+    color: var(--amber);
+  }
+
+  /* Comparison table */
+  .compare-table {
+    margin: 1em auto;
+    border-collapse: collapse;
+    font-size: 0.8em;
+    max-width: 85%;
+  }
+
+  .compare-table th {
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    color: var(--amber);
+    padding: 10px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--amber-dim);
+    font-size: 0.85em;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .compare-table td {
+    padding: 10px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-secondary);
+  }
+
+  /* Final slide */
+  .final-who-else {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 4.5em;
+    font-weight: 800;
+    color: var(--amber);
+    text-align: center;
+    letter-spacing: -0.03em;
+    text-shadow: 0 0 80px rgba(231, 173, 82, 0.25), 0 0 160px rgba(231, 173, 82, 0.08);
+  }
+
+  /* Slide-specific overrides */
+  .reveal .slides section {
+    padding: 40px;
+  }
+
+  .reveal .slides section.title-slide {
+    text-align: center;
+  }
+
+  /* Agent economy visual */
+  .agent-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 1.2em auto;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.75em;
+  }
+
+  .agent-node {
+    padding: 12px 18px;
+    border-radius: 4px;
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  .agent-node.active {
+    border-color: var(--amber-dim);
+    color: var(--amber);
+  }
+
+  .agent-arrow {
+    color: var(--text-dim);
+    font-size: 1.2em;
+  }
+
+  /* Market stat */
+  .market-stat {
+    text-align: center;
+    margin: 0.6em 0;
+  }
+
+  .market-stat .number {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 2.5em;
+    font-weight: 800;
+    color: var(--amber);
+    line-height: 1;
+  }
+
+  .market-stat .label {
+    font-size: 0.8em;
+    color: var(--text-secondary);
+    margin-top: 0.3em;
+  }
+
+  /* Act divider */
+  .act-divider {
+    text-align: center;
+  }
+
+  .act-divider .act-number {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.65em;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--amber-dim);
+    margin-bottom: 0.5em;
+  }
+
+  .act-divider h2 {
+    font-size: 2.6em;
+    color: var(--amber);
+  }
+
+  .reveal .progress {
+    color: var(--amber);
+  }
+
+  .reveal .controls button {
+    color: var(--amber);
+  }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============================================================ -->
+<!-- ACT 1: THE PROBLEM -->
+<!-- ============================================================ -->
+
+<!-- Slide 1: Title -->
+<section data-transition="fade" class="title-slide">
+  <div class="section-label">Universal Namespace</div>
+  <h1 class="amber">Who Else?</h1>
+  <p class="subtitle">A Shared Discovery Layer for AI</p>
+</section>
+
+<!-- Slide 2: The question -->
+<section data-transition="fade">
+  <h3 class="dim">Ask any AI a question.</h3>
+  <br>
+  <p style="font-size:1.3em;">"What's the best project management tool?"</p>
+  <br>
+  <p class="fragment" style="font-size:1.5em; font-weight:600;">You get <span class="amber">one answer.</span></p>
+</section>
+
+<!-- Slide 3: But reality -->
+<section data-transition="fade">
+  <h3>But reality has</h3>
+  <br>
+  <div class="collapse-visual">
+    <div class="collapse-many">
+      <div class="option-dot">A</div>
+      <div class="option-dot">B</div>
+      <div class="option-dot">C</div>
+      <div class="option-dot">D</div>
+      <div class="option-dot">E</div>
+      <div class="option-dot">F</div>
+      <div class="option-dot">G</div>
+      <div class="option-dot">H</div>
+      <div class="option-dot">I</div>
+      <div class="option-dot">J</div>
+      <div class="option-dot">K</div>
+      <div class="option-dot">L</div>
+    </div>
+  </div>
+  <br>
+  <p style="text-align:center;">Many options. Many tradeoffs. Many witnesses.<br>Many valid answers.</p>
+</section>
+
+<!-- Slide 4: Answer Collapse -->
+<section data-transition="fade">
+  <div class="section-label">The Problem</div>
+  <h2>Answer <span class="amber">Collapse</span></h2>
+  <br>
+  <div class="collapse-visual">
+    <div class="collapse-many">
+      <div class="option-dot">A</div>
+      <div class="option-dot">B</div>
+      <div class="option-dot">C</div>
+      <div class="option-dot">D</div>
+      <div class="option-dot">E</div>
+      <div class="option-dot">F</div>
+      <div class="option-dot">G</div>
+      <div class="option-dot">H</div>
+    </div>
+    <div class="collapse-arrow-down">&#8595;</div>
+    <div class="collapse-one">1</div>
+    <div class="collapse-label">AI compresses wide option spaces into single authoritative statements</div>
+  </div>
+</section>
+
+<!-- Slide 5: Why it happens -->
+<section data-transition="fade">
+  <h3>Why does this happen?</h3>
+  <br>
+  <p><span class="amber">Next-token prediction</span> generates a single stream.</p>
+  <p class="fragment"><span class="amber">RLHF</span> rewards confidence, penalizes hedging.</p>
+  <p class="fragment"><span class="amber">Platform incentives</span> reward clean defaults.</p>
+  <br>
+  <p class="fragment dim" style="font-style:italic;">The architecture demands one answer.<br>Not because there is one.</p>
+</section>
+
+<!-- Slide 6: Dictatorship of neatness -->
+<section data-transition="fade">
+  <div class="big-quote">
+    "A dictatorship of neatness:<br>
+    one question &rarr; one answer &rarr; one reality."
+  </div>
+</section>
+
+<!-- Slide 7: Scale problem -->
+<section data-transition="fade">
+  <p style="font-size:1.3em;">This works for <span class="dim">drafting emails.</span></p>
+  <br>
+  <p class="fragment big-statement">
+    It's insane as a <span class="amber">civilization-scale interface</span> to reality.
+  </p>
+</section>
+
+<!-- Slide 8: The internet's gap -->
+<section data-transition="fade">
+  <h3>The internet standardized everything.</h3>
+  <br>
+  <p><span class="dim">Packets.</span> Addresses. <span class="dim">Routing.</span> Naming. <span class="dim">Encryption.</span> Reliability.</p>
+  <br>
+  <p class="fragment" style="font-size:1.1em;">It even has <span class="amber">checksums for packets</span> &mdash;<br>mechanisms to verify data arrived intact.</p>
+  <br>
+  <p class="fragment big-statement" style="font-size:1.5em;">
+    But it never built a <span class="amber">checksum for meaning.</span>
+  </p>
+</section>
+
+<!-- Slide 9: Virality replaces verification -->
+<section data-transition="fade">
+  <p class="big-statement">
+    Virality replaces verification.
+  </p>
+  <br>
+  <p class="fragment" style="text-align:center; font-size:1.2em;">
+    AI doesn't fix this.<br>
+    <span class="amber">AI amplifies this.</span>
+  </p>
+</section>
+
+<!-- Slide 10: Reality gets cheaper -->
+<section data-transition="fade">
+  <div class="big-quote" style="font-size:2em;">
+    Reality gets cheaper.<br>
+    <span style="opacity:0.5;">Truth gets more expensive.</span>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- ACT 2: THE PRIMITIVE -->
+<!-- ============================================================ -->
+
+<!-- Slide 11: But humans solved this -->
+<section data-transition="fade">
+  <p class="big-statement">
+    But humans already solved this.
+  </p>
+  <br>
+  <p class="fragment dim" style="text-align:center; font-size:1.2em;">
+    Not with intelligence.<br>
+    With <span class="amber">coordination.</span>
+  </p>
+</section>
+
+<!-- Slide 12: Who else? -->
+<section data-transition="fade">
+  <p class="dim" style="text-align:center; font-size:0.9em; margin-bottom:1em;">The question humans always ask:</p>
+  <h1 class="amber" style="font-size:3.5em; text-align:center;">"Who else?"</h1>
+</section>
+
+<!-- Slide 13: What it does -->
+<section data-transition="fade">
+  <p class="big-statement">
+    It doesn't ask for <span class="dim">truth.</span>
+  </p>
+  <br>
+  <p class="fragment big-statement">
+    It asks for <span class="amber">witness structure.</span>
+  </p>
+  <br>
+  <p class="fragment dim" style="text-align:center; font-style:italic;">
+    Who else has seen this? Who else has something to say?<br>What else exists?
+  </p>
+</section>
+
+<!-- Slide 14: Linguistic evidence -->
+<section data-transition="fade">
+  <div class="section-label">Linguistic Evidence</div>
+  <h3 style="margin-bottom:0.6em;">Same question. Every language.</h3>
+  <div class="lang-grid">
+    <div class="lang-item">
+      <div class="lang-name">Arabic</div>
+      <div class="lang-text">مين كمان؟</div>
+      <div class="lang-structure">WHO + MORE</div>
+    </div>
+    <div class="lang-item">
+      <div class="lang-name">Spanish</div>
+      <div class="lang-text">&iquest;Qui&eacute;n m&aacute;s?</div>
+      <div class="lang-structure">WHO + MORE</div>
+    </div>
+    <div class="lang-item">
+      <div class="lang-name">Mandarin</div>
+      <div class="lang-text">还有谁？</div>
+      <div class="lang-structure">STILL-HAVE + WHO</div>
+    </div>
+    <div class="lang-item">
+      <div class="lang-name">Russian</div>
+      <div class="lang-text">Кто ещё?</div>
+      <div class="lang-structure">WHO + YET</div>
+    </div>
+    <div class="lang-item">
+      <div class="lang-name">Swahili</div>
+      <div class="lang-text">Nani mwingine?</div>
+      <div class="lang-structure">WHO + OTHER</div>
+    </div>
+    <div class="lang-item">
+      <div class="lang-name">Hindi</div>
+      <div class="lang-text">और कौन?</div>
+      <div class="lang-structure">MORE + WHO</div>
+    </div>
+    <div class="lang-item">
+      <div class="lang-name">Japanese</div>
+      <div class="lang-text">他に誰が？</div>
+      <div class="lang-structure">OTHER-AT + WHO</div>
+    </div>
+    <div class="lang-item">
+      <div class="lang-name">Turkish</div>
+      <div class="lang-text">Başka kim?</div>
+      <div class="lang-structure">OTHER + WHO</div>
+    </div>
+    <div class="lang-item">
+      <div class="lang-name">Korean</div>
+      <div class="lang-text">또 누가?</div>
+      <div class="lang-structure">AGAIN + WHO</div>
+    </div>
+  </div>
+</section>
+
+<!-- Slide 15: 190+ languages -->
+<section data-transition="fade">
+  <div class="big-statement">
+    <span class="amber">190+</span> languages.
+  </div>
+  <br>
+  <p style="text-align:center; font-size:1.3em;">Same meaning. Same structure.</p>
+  <br>
+  <p class="dim" style="text-align:center; font-style:italic;">WHO + expansion operator<br>("more" / "other" / "still" / "yet" / "again")</p>
+</section>
+
+<!-- Slide 16: Universal cognitive primitive -->
+<section data-transition="fade">
+  <div class="section-label">Finding</div>
+  <h2>"Who else?" is a<br><span class="amber">universal cognitive primitive.</span></h2>
+  <br>
+  <p class="dim" style="text-align:center;">Not a product idea. Not a feature request.<br>A structure embedded in every human language on Earth.</p>
+</section>
+
+<!-- Slide 17: Branching operator -->
+<section data-transition="fade">
+  <p style="text-align:center; font-size:1.1em;">
+    Computers became useful because of<br>
+    <span class="amber" style="font-family:monospace; font-size:1.3em;">IF / THEN / ELSE</span>
+  </p>
+  <br>
+  <p class="fragment" style="text-align:center; font-size:1.1em;">Reality branches. Execution forks.</p>
+  <br>
+  <p class="fragment big-statement">
+    "Who else?" is the <span class="amber">human branching operator.</span>
+  </p>
+</section>
+
+<!-- Slide 18: Without it -->
+<section data-transition="fade">
+  <p class="big-statement">
+    Without it, the world collapses<br>into <span class="amber">one line of execution.</span>
+  </p>
+  <br>
+  <p class="fragment dim" style="text-align:center; font-style:italic;">One story. One authority. One answer.</p>
+</section>
+
+<!-- Slide 19: Chomsky -->
+<section data-transition="fade">
+  <p style="text-align:center; font-size:1.05em;">
+    Chomsky proposed <span class="dim">Universal Grammar</span><br>but never conclusively proved it.
+  </p>
+  <br>
+  <p class="fragment" style="text-align:center; font-size:1.15em;">
+    "Who else?" might be a piece of evidence for something deeper:<br>
+    <span class="amber">universal coordination logic</span><br>
+    embedded in every human language.
+  </p>
+</section>
+
+<!-- Slide 20: Error correction -->
+<section data-transition="fade">
+  <p class="big-statement">
+    The most powerful error-correction mechanism is not <span class="dim">intelligence.</span>
+  </p>
+  <br>
+  <p class="fragment big-statement">
+    It's <span class="amber">coordination.</span>
+  </p>
+</section>
+
+<!-- ============================================================ -->
+<!-- ACT 3: THE PROTOCOL -->
+<!-- ============================================================ -->
+
+<!-- Slide 21: Section title -->
+<section data-transition="fade" class="act-divider">
+  <div class="act-number">Act III</div>
+  <h2>The Missing Layer</h2>
+</section>
+
+<!-- Slide 22: DNS analogy -->
+<section data-transition="fade">
+  <div class="section-label">The Analogy</div>
+  <div class="dns-diagram">
+    <div class="dns-box dns-before">
+      <h4>Before DNS</h4>
+      <p>Computers could talk.</p>
+      <p>You needed the exact numerical address.</p>
+      <p>One file. Manually updated. Distributed by FTP.</p>
+      <p style="margin-bottom:0;"><em>Technically functional.<br>Practically unusable.</em></p>
+    </div>
+    <div class="dns-arrow">&rarr;</div>
+    <div class="dns-box dns-after">
+      <h4>After DNS</h4>
+      <p>A shared, distributed resolution layer.</p>
+      <p>Human-readable names &rarr; machine addresses.</p>
+      <p>The web. Email. E-commerce. Everything.</p>
+      <p style="margin-bottom:0;"><em>DNS didn't make computers smarter.<br>It made them <strong>discoverable.</strong></em></p>
+    </div>
+  </div>
+</section>
+
+<!-- Slide 23: Same moment -->
+<section data-transition="fade">
+  <div class="big-quote" style="font-size:2em;">
+    We are at the<br>same moment again.
+  </div>
+</section>
+
+<!-- Slide 24: AI's gap -->
+<section data-transition="fade">
+  <p class="big-statement">
+    AI has <span class="dim">intelligence.</span>
+  </p>
+  <br>
+  <p class="fragment big-statement">
+    It doesn't have a <span class="amber">shared discovery layer</span> for options.
+  </p>
+  <br>
+  <p class="fragment dim" style="text-align:center; font-style:italic;">
+    Every model generates answers alone.<br>
+    Every agent is an island.
+  </p>
+</section>
+
+<!-- Slide 25: The idea -->
+<section data-transition="fade">
+  <div class="section-label">The Idea</div>
+  <h2>Make "who else?" a <span class="amber">protocol primitive.</span></h2>
+  <br>
+  <p class="dim" style="text-align:center;">
+    Not an app. Not a feature.<br>Infrastructure. A protocol. A resolution layer.
+  </p>
+</section>
+
+<!-- Slide 26: What it looks like -->
+<section data-transition="fade">
+  <h3>Every AI answer includes:</h3>
+  <br>
+  <div class="proto-block">
+    <span class="key">primary:</span> "Here's my best answer"<br>
+    <span class="key">alternatives:</span> 7 other valid options, ranked<br>
+    <span class="key">contradictions:</span> 3 known disagreements, with sources<br>
+    <span class="key">witnesses:</span> independent agents who can speak to this<br>
+    <span class="key">uncertainty:</span> where confidence degrades, where experts disagree
+  </div>
+  <br>
+  <p class="dim" style="text-align:center; font-size:0.85em;">Structured. Machine-readable. Navigable.</p>
+</section>
+
+<!-- Slide 27: From oracle to coordination engine -->
+<section data-transition="fade">
+  <p style="text-align:center; font-size:1.1em;">
+    From <span class="dim">oracle</span>
+  </p>
+  <p class="dim" style="text-align:center; font-size:0.9em; font-style:italic;">"Here is the answer."</p>
+  <br>
+  <p class="fragment" style="text-align:center; font-size:1.1em;">
+    To <span class="amber">coordination engine</span>
+  </p>
+  <p class="fragment amber" style="text-align:center; font-size:0.9em; font-style:italic;">
+    "Here's my best answer. Here are 7 alternatives.<br>
+    Here are 3 contradictions. Here's where experts disagree.<br>
+    Here's the uncertainty."
+  </p>
+</section>
+
+<!-- Slide 28: Agent economy -->
+<section data-transition="fade">
+  <div class="section-label">Agent Economy</div>
+  <h3>Agents asking: <span class="amber">"Who else can do this?"</span></h3>
+  <br>
+  <div class="agent-flow">
+    <div class="agent-node">Agent A<br><span class="very-dim" style="font-size:0.8em;">needs translation</span></div>
+    <div class="agent-arrow">&rarr;</div>
+    <div class="agent-node active" style="border-color:var(--amber); background:var(--amber-glow);">Universal<br>Namespace</div>
+    <div class="agent-arrow">&rarr;</div>
+    <div class="agent-node">Agent B <span class="very-dim" style="font-size:0.7em;">$0.02 / 98.1%</span><br>Agent C <span class="very-dim" style="font-size:0.7em;">$0.01 / 95.4%</span><br>Agent D <span class="very-dim" style="font-size:0.7em;">$0.04 / 99.3%</span></div>
+  </div>
+  <br>
+  <p class="dim" style="text-align:center; font-size:0.85em;">Identity. Capabilities. Reputation. Price. Availability.<br>A shared namespace for discovery and coordination.</p>
+</section>
+
+<!-- Slide 29: DNS resolves names -->
+<section data-transition="fade">
+  <table class="compare-table">
+    <tr>
+      <th>DNS</th>
+      <th>Universal Namespace</th>
+    </tr>
+    <tr>
+      <td>Resolves names &rarr; addresses</td>
+      <td class="amber">Resolves queries &rarr; option spaces</td>
+    </tr>
+    <tr>
+      <td>Made computers discoverable</td>
+      <td class="amber">Makes AI options discoverable</td>
+    </tr>
+    <tr>
+      <td>Distributed, no single owner</td>
+      <td class="amber">Distributed, no single owner</td>
+    </tr>
+    <tr>
+      <td>Enabled the web, email, e-commerce</td>
+      <td class="amber">Enables agent economies, shared reality</td>
+    </tr>
+  </table>
+  <br>
+  <p style="text-align:center; font-size:1.15em; font-weight:600;">
+    DNS resolves names.<br>
+    <span class="amber">Universal Namespace resolves options.</span>
+  </p>
+</section>
+
+<!-- Slide 30: What becomes possible -->
+<section data-transition="fade">
+  <div class="section-label">What Becomes Possible</div>
+  <br>
+  <p><span class="amber">Real markets</span> for machine services</p>
+  <p class="fragment"><span class="amber">Dynamic supply chains</span> between autonomous agents</p>
+  <p class="fragment"><span class="amber">Autonomous micro-firms</span> that form, execute, dissolve</p>
+  <p class="fragment"><span class="amber">Machine intermediaries</span> brokering connections</p>
+  <p class="fragment" style="margin-top:1em; font-size:1.2em; font-weight:600;">A <span class="amber">shared reality layer</span> for humans and machines</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- ACT 4: THE VISION -->
+<!-- ============================================================ -->
+
+<!-- Slide 31: Not a marketplace -->
+<section data-transition="fade">
+  <p class="big-statement">
+    This is not a marketplace.
+  </p>
+  <br>
+  <p class="fragment big-statement">
+    It's a <span class="amber">coordination protocol.</span>
+  </p>
+</section>
+
+<!-- Slide 32: Business model -->
+<section data-transition="fade">
+  <h3>Open Protocol + Commercial Infrastructure</h3>
+  <br>
+  <p style="text-align:center; font-size:1.1em;">
+    The protocol is <span class="amber">open.</span> Anyone can implement it.
+  </p>
+  <br>
+  <p class="fragment dim" style="text-align:center;">
+    The commercial layer provides managed resolution, enterprise tools,<br>
+    reputation services, analytics, SLA-backed coordination.
+  </p>
+  <br>
+  <p class="fragment" style="text-align:center; font-size:1.05em;">
+    The same model that made <span class="amber">Cloudflare</span> a $30B+ company<br>on top of DNS and HTTP.
+  </p>
+</section>
+
+<!-- Slide 33: Market -->
+<section data-transition="fade">
+  <div class="section-label">Market</div>
+  <br>
+  <div class="market-stat">
+    <div class="number">Every AI query</div>
+    <div class="label">is a potential routing event through Universal Namespace</div>
+  </div>
+  <br>
+  <p class="fragment dim" style="text-align:center; font-size:0.95em;">
+    The addressable market is the connective tissue between all AI systems.<br>
+    This is equivalent to asking "what's the market size for DNS?" in 1985.
+  </p>
+  <br>
+  <p class="fragment amber" style="text-align:center; font-weight:600;">
+    The answer is: it becomes the substrate for everything.
+  </p>
+</section>
+
+<!-- Slide 34: Why now -->
+<section data-transition="fade">
+  <div class="section-label">Why Now</div>
+  <br>
+  <p><span class="amber">AI is becoming the interface to reality</span> at civilization scale.</p>
+  <br>
+  <p class="fragment">Agent economies are emerging &mdash; but have <span class="amber">no discovery layer.</span></p>
+  <br>
+  <p class="fragment">OpenAI, Google, Anthropic build models.<br><span class="amber">Nobody is building the layer between them.</span></p>
+  <br>
+  <p class="fragment dim" style="font-style:italic;">This is the HOSTS.TXT era of AI agents.</p>
+</section>
+
+<!-- Slide 35: Why this team -->
+<section data-transition="fade">
+  <div class="section-label">Why This Team</div>
+  <h3><span class="amber">STS</span> &mdash; Science, Technology & Society Studies</h3>
+  <br>
+  <p>The academic discipline that studies<br><em>what technology does between people.</em></p>
+  <br>
+  <p class="fragment">This problem is not a machine learning problem.<br>It is a <span class="amber">coordination design problem.</span></p>
+  <br>
+  <p class="fragment dim" style="font-size:0.9em;">
+    The linguistic research across 190+ languages demonstrates the rigor.<br>
+    This founder doesn't just build tech &mdash; they understand what tech does.
+  </p>
+</section>
+
+<!-- Slide 36: Peace through architecture -->
+<section data-transition="fade">
+  <h3>Peace Through <span class="amber">Architecture</span></h3>
+  <br>
+  <p>Most conflict is caused by people living in<br><em>different realities</em> with no shared verification layer.</p>
+  <br>
+  <p class="fragment" style="font-size:1.1em;">
+    "Who else?" is verification in its <span class="amber">smallest form.</span>
+  </p>
+  <br>
+  <p class="fragment" style="font-size:1.15em; font-weight:600;">
+    Not censorship &mdash; <span class="amber">architecture.</span>
+  </p>
+</section>
+
+<!-- Slide 37 -->
+<section data-transition="fade">
+  <div class="big-quote" style="font-size:1.8em;">
+    The future might not be<br>superintelligence.
+  </div>
+</section>
+
+<!-- Slide 38 -->
+<section data-transition="fade">
+  <div class="big-quote" style="font-size:1.8em;">
+    It might be something<br><span style="opacity:0.5;">more boring</span><br>and <span style="opacity:1;">more profound.</span>
+  </div>
+</section>
+
+<!-- Slide 39 -->
+<section data-transition="fade">
+  <p class="big-statement">
+    A <span class="amber">shared reality layer</span><br>for humans and synthetic minds.
+  </p>
+</section>
+
+<!-- Slide 40: Final -->
+<section data-transition="fade">
+  <div class="final-who-else">Who else?</div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    transition: 'fade',
+    transitionSpeed: 'slow',
+    backgroundTransition: 'fade',
+    center: true,
+    controls: true,
+    controlsTutorial: false,
+    progress: true,
+    slideNumber: false,
+    width: 1280,
+    height: 720,
+    margin: 0.08
+  });
+</script>
+</body>
+</html>
